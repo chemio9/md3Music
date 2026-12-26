@@ -219,8 +219,19 @@ class KugouApiServer {
     return 'libkugou_server.so'; // Android
   }
 
+  /// Linux 打包布局把 libkugou_server.so 放在可执行文件旁的 lib/ 目录
+  /// （linux/CMakeLists.txt 从 Rust release 产物复制过去）。优先显式解析该
+  /// 路径，找不到时再交给系统动态链接器按库名搜索。
+  static String _libraryLoadPath() {
+    if (!Platform.isLinux) return _libraryName();
+    final libDir = '${File(Platform.resolvedExecutable).parent.path}/lib';
+    final bundled = '$libDir/${_libraryName()}';
+    if (File(bundled).existsSync()) return bundled;
+    return _libraryName();
+  }
+
   static DynamicLibrary _loadLib() {
-    _lib ??= DynamicLibrary.open(_libraryName());
+    _lib ??= DynamicLibrary.open(_libraryLoadPath());
     return _lib!;
   }
 
