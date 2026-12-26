@@ -91,6 +91,12 @@ dependencies:
   image_picker: ^1.1.2
   # Windows 原生文件/目录选择（背景图、字体与本地音乐目录）
   file_selector: ^1.1.0
+  # Linux 桌面音视频后端（media_kit / mpv，经 PipeWire 或 PulseAudio 输出）。
+  # 仅 Linux 初始化（见 lib/main.dart），Android 与 Windows 不切换实现。
+  just_audio_media_kit: ^2.1.0
+  media_kit: ^1.2.6
+  media_kit_libs_linux: ^1.2.1
+  video_player_media_kit: ^2.0.0
   # 诊断日志导出：系统分享面板（Android ACTION_SEND / Windows 系统分享），自带 FileProvider
   share_plus: ^13.3.0
   # 诊断日志导出：纯 Dart zip 打包（无原生代码，跨平台）

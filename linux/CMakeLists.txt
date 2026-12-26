@@ -87,7 +87,15 @@ set_target_properties(${BINARY_NAME}
 
 # Generated plugin build rules, which manage building the plugins and adding
 # them to the application.
+# media_kit_libs_linux 默认在配置期从 GitHub 下载并编译 mimalloc。改为优先
+# 使用系统 libmimalloc（有则链接，无则走系统 malloc），避免构建期外网依赖。
+set(MIMALLOC_USE_STATIC_LIBS OFF CACHE BOOL
+  "Use system mimalloc for media_kit" FORCE)
 include(flutter/generated_plugins.cmake)
+
+if(MIMALLOC_LIB)
+  target_link_libraries(${BINARY_NAME} PRIVATE ${MIMALLOC_LIB})
+endif()
 
 
 # === Installation ===
