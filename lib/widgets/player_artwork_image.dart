@@ -113,7 +113,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
   /// Windows 默认所有封面直接请求 1440，不等音频 ready 门控；
   /// Android 仍按原有「先 400，ready 后升级」规则。
   bool get _wantsHighResolution =>
-      (isWindowsDesktop || widget.highResolution) &&
+      (isDesktopPlatform || widget.highResolution) &&
       _highResolutionRequested &&
       !artwork400OnlyEnabled.value &&
       !_fallbackToOriginalUri;
@@ -132,7 +132,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
       _requestedUri = null;
       _fallbackToOriginalUri = false;
       _fallbackScheduled = false;
-      _highResolutionRequested = isWindowsDesktop
+      _highResolutionRequested = isDesktopPlatform
           ? true
           : widget.highResolution &&
               artworkHighResolutionAllowed.value &&
@@ -179,7 +179,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
     super.initState();
     artworkHighResolutionAllowed.addListener(_onAudioReadyChanged);
     artwork400OnlyEnabled.addListener(_on400OnlyChanged);
-    if (isWindowsDesktop ||
+    if (isDesktopPlatform ||
         (widget.highResolution &&
             artworkHighResolutionAllowed.value &&
             !artwork400OnlyEnabled.value)) {
@@ -199,7 +199,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
   }
 
   void _on400OnlyChanged() {
-    if (!mounted || (!isWindowsDesktop && !widget.highResolution)) return;
+    if (!mounted || (!isDesktopPlatform && !widget.highResolution)) return;
     if (artwork400OnlyEnabled.value) {
       _retryTimer?.cancel();
       _retryTimer = null;
@@ -218,7 +218,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
       // 若当前仍在装载/缓冲，继续保持 400，等 ready 信号再升级；
       // Windows 默认直取 1440，不受音频 ready 门控影响。
       _highResolutionRequested =
-          isWindowsDesktop ? true : artworkHighResolutionAllowed.value;
+          isDesktopPlatform ? true : artworkHighResolutionAllowed.value;
     });
   }
 
@@ -319,7 +319,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
         fit: widget.fit,
         memCacheWidth: decodeWidth,
         placeholder: (_, _) =>
-            displayUri != sourceUri && !isWindowsDesktop
+            displayUri != sourceUri && !isDesktopPlatform
                 ? _originalNetworkCover(sourceUri, decodeWidth, bg, icon, iSize)
                 : _placeholder(bg, icon, iSize),
         errorWidget: (_, _, _) {
@@ -496,7 +496,7 @@ class _PlayerArtworkImageState extends State<PlayerArtworkImage> {
         // Windows 默认直接请求 1440，不再先加载 400 占位图；只有高清失败后
         // 才由 errorWidget 兜底回退到 400。
         placeholder: (_, _) =>
-            displayUri != sourceUri && !isWindowsDesktop
+            displayUri != sourceUri && !isDesktopPlatform
                 ? _originalNetworkCover(
                     sourceUri,
                     decodeWidth,
@@ -567,8 +567,8 @@ void preloadPlayerArtwork(String? url) {
   // 相邻歌曲只预取接口下发的 400 档；等它真正成为当前歌曲并 ready 后，
   // 播放页组件才按网络状况升级，避免预加载阶段与音频抢带宽。
   // Windows 默认直取 1440，预加载也直接取 1440，避免缓存键不一致导致二次下载。
-  final highResolution = isWindowsDesktop && !artwork400OnlyEnabled.value;
-  final source = isWindowsDesktop
+  final highResolution = isDesktopPlatform && !artwork400OnlyEnabled.value;
+  final source = isDesktopPlatform
       ? (playerArtworkLowResolutionUri(url) ?? url)
       : url;
   final displayUri = playerArtworkDisplayUri(
@@ -630,7 +630,7 @@ void preloadArtworkImage(ImageProvider<Object> provider) {
 /// - Windows：不启用 400 开关就直取高清（不等音频 ready）；
 /// - Android 等：`highResolution && artworkHighResolutionAllowed && !400-only`。
 bool playerArtworkGateWantsHighResolution({bool highResolution = true}) {
-  if (isWindowsDesktop) return !artwork400OnlyEnabled.value;
+  if (isDesktopPlatform) return !artwork400OnlyEnabled.value;
   return highResolution &&
       artworkHighResolutionAllowed.value &&
       !artwork400OnlyEnabled.value;
@@ -639,7 +639,7 @@ bool playerArtworkGateWantsHighResolution({bool highResolution = true}) {
 /// Windows 上入口 URL 可能已是 1440（解析器提前升级），内部仍以 400 为低档
 /// 基准；Android 等保持原样。与组件内 `_sourceUriFor` 同源。
 String playerArtworkSourceUriFor(String rawUri) =>
-    isWindowsDesktop ? (playerArtworkLowResolutionUri(rawUri) ?? rawUri) : rawUri;
+    isDesktopPlatform ? (playerArtworkLowResolutionUri(rawUri) ?? rawUri) : rawUri;
 
 /// 当前门控下 [PlayerArtworkImage] 实际会请求的显示 URL（可能为 null/空）。
 String? playerArtworkGateDisplayUri(
@@ -696,7 +696,7 @@ _CoverPrewarmTarget? _coverPrewarmTargetFor({
 }) {
   final String? displayUri;
   if (lowResPlaceholder) {
-    if (isWindowsDesktop) return null;
+    if (isDesktopPlatform) return null;
     final raw = artworkUri;
     if (raw == null) return null;
     final low = playerArtworkDisplayUri(

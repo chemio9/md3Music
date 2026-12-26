@@ -1,8 +1,8 @@
 import 'dart:async' show unawaited;
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 
+import '../core/platform_capabilities.dart';
 import '../core/services/folder_picker_service.dart';
 import '../core/services/local_artwork_cache.dart';
 import '../core/utils/permissions.dart';
@@ -171,7 +171,7 @@ class LibraryProvider extends ChangeNotifier {
     final excluded = await _repository.getExcludedFolders();
     final filterShortAudio = await _repository.getFilterShortAudio();
     final scanOnlySelectedFolders = await _repository.getScanOnlySelectedFolders();
-    if (Platform.isWindows && generation != _settingsLoadGeneration) return;
+    if (isDesktopPlatform && generation != _settingsLoadGeneration) return;
     _scanFolders = folders;
     _excludedFolders = excluded;
     _filterShortAudio = filterShortAudio;
@@ -182,12 +182,12 @@ class LibraryProvider extends ChangeNotifier {
 
   /// Windows 重置扫描目录和短音频筛选时使旧读取失效。
   void prepareWindowsSettingsReset() {
-    if (Platform.isWindows) ++_settingsLoadGeneration;
+    if (isDesktopPlatform) ++_settingsLoadGeneration;
   }
 
   /// 刷新扫描目录和短音频筛选，不丢失已扫描歌曲缓存。
   Future<void> reloadWindowsSettings() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     ++_settingsLoadGeneration;
     await loadScanFolders();
   }
@@ -203,7 +203,7 @@ class LibraryProvider extends ChangeNotifier {
     final excluded = await _repository.getExcludedFolders();
     final filterShortAudio = await _repository.getFilterShortAudio();
     final scanOnlySelectedFolders = await _repository.getScanOnlySelectedFolders();
-    if (Platform.isWindows && generation != _settingsLoadGeneration) return;
+    if (isDesktopPlatform && generation != _settingsLoadGeneration) return;
     _indexedSongs = cached;
     _scanFolders = folders;
     _excludedFolders = excluded;

@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/build_flags.dart';
+import '../core/platform_capabilities.dart';
 import '../core/services/artwork_quality_gate.dart';
 import '../core/services/audio_offload_service.dart';
 import '../core/services/accompany/accompany_source.dart';
@@ -4126,7 +4127,7 @@ class PlayerProvider extends ChangeNotifier with WidgetsBindingObserver {
   /// 设置页修改 crossfade 设置后调用，刷新字段缓存。
   /// 仅刷新 Windows 的偏好缓存，不恢复队列、不重新加载当前歌曲。
   Future<void> reloadWindowsSettings() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     await audioReady;
     _ensureNotDisposed();
     final repo = SettingsRepository();

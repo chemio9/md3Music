@@ -26,9 +26,12 @@ bool get isAndroidPlatform {
 
 /// 当前是否桌面端（Windows / macOS / Linux）。用于"桌面端额外能力"的
 /// 正向判断（例如 Windows 才有原生消息框兜底）。
+///
+/// 口径用 `defaultTargetPlatform`，不用 `Platform.is*`：后者读的是宿主系统，
+/// 在桌面宿主上跑 `flutter test` 会泄漏宿主平台，让本该跑 Android 语义的
+/// 测试误入桌面分支。
 bool get isDesktopPlatform {
   if (kIsWeb) return false;
-  if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) return true;
   return defaultTargetPlatform == TargetPlatform.windows ||
       defaultTargetPlatform == TargetPlatform.macOS ||
       defaultTargetPlatform == TargetPlatform.linux;
@@ -48,6 +51,65 @@ bool get isWindowsDesktop {
   if (kIsWeb) return false;
   return defaultTargetPlatform == TargetPlatform.windows;
 }
+
+/// 当前是否 Linux 桌面（X11 / Wayland）。
+bool get isLinuxDesktop {
+  if (kIsWeb) return false;
+  return defaultTargetPlatform == TargetPlatform.linux;
+}
+
+/// 当前是否运行在 Wayland 会话（仅 Linux 桌面有意义）。
+///
+/// Wayland 下客户端不能把窗口放到绝对屏幕坐标，也没有通用置顶请求；
+/// 窗口状态、托盘与桌面歌词都要按 Wayland 的能力边界处理。
+bool get isWayland {
+  if (!isLinuxDesktop) return false;
+  return isWaylandSession(Platform.environment);
+}
+
+/// 纯函数：根据环境变量判断是否 Wayland 会话，便于跨平台单测。
+@visibleForTesting
+bool isWaylandSession(Map<String, String> environment) {
+  final sessionType = (environment['XDG_SESSION_TYPE'] ?? '').toLowerCase();
+  final waylandDisplay = environment['WAYLAND_DISPLAY'] ?? '';
+  return sessionType == 'wayland' || waylandDisplay.isNotEmpty;
+}
+
+/// ---- 桌面能力（Windows / Linux 各自实现） ----
+///
+/// 与 [isWindowsDesktop] 区分：Windows runner 与 Linux runner 都提供这些能力，
+/// 但底层实现不同（原生通道 / window_manager / tray_manager / MPRIS）。
+
+/// 桌面窗口控制：最小化、最大化/还原、关闭到托盘、窗口拖动与全屏。
+bool get supportsDesktopWindowControls => isWindowsDesktop || isLinuxDesktop;
+
+/// 桌面系统托盘：Windows 原生图标 / Linux StatusNotifierItem（tray_manager）。
+bool get supportsDesktopTray => isWindowsDesktop || isLinuxDesktop;
+
+/// 系统媒体控制集成：Windows SMTC / Linux MPRIS。
+///
+/// Android 的 MediaSession 走通知栏与锁屏通道，不经过这两个桌面集成。
+bool get supportsSystemMediaControls => isWindowsDesktop || isLinuxDesktop;
+
+/// 桌面歌词悬浮窗：Windows 分层窗 / Linux GTK 透明窗（Wayland 下尽量走
+/// layer-shell，不支持时降级或由能力位隐藏）。
+bool get supportsDesktopLyrics => isWindowsDesktop || isLinuxDesktop;
+
+/// 图片保存：Android 写入相册，桌面端写入 Downloads 或另存为对话框。
+bool get supportsImageSaving =>
+    isAndroidPlatform || isWindowsDesktop || isLinuxDesktop;
+
+/// 画中画：Android PiP；桌面第一版不提供。
+bool get supportsPictureInPicture => isAndroidPlatform;
+
+/// 播放时保持屏幕常亮：Android WindowManager 专属；桌面由系统电源策略接管。
+bool get supportsKeepScreenOn => isAndroidPlatform;
+
+/// 输出设备选择：Windows WASAPI 枚举；Linux 第一版不提供。
+bool get supportsOutputDeviceSelection => isWindowsDesktop;
+
+/// 32bit 播放支持：Android AudioTrack 专属。
+bool get supports32BitOutput => isAndroidPlatform;
 
 /// ---- Android 专属功能入口 ----
 ///

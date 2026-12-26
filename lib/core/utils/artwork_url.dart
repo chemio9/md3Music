@@ -4,7 +4,7 @@ import '../platform_capabilities.dart';
 const int kPlayerArtworkHighResolution = 1440;
 
 /// Windows 默认所有缩略图与封面直接使用 1440 档，不走「先 400 再升级」。
-bool get useDirectHighResolutionArtwork => isWindowsDesktop;
+bool get useDirectHighResolutionArtwork => isDesktopPlatform;
 
 /// 把酷狗 `stdmusic/<size>/...` 的小尺寸封面升到播放页高清档。
 ///

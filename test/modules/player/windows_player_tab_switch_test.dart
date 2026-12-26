@@ -193,20 +193,20 @@ void main() {
       ),
     );
     expect(strip, contains('controller.animateTo(index);'));
-    expect(md3, contains('instantDesktopTap: isWindowsDesktop,'));
-    expect(am, contains('instantDesktopTap: isWindowsDesktop,'));
-    expect(md3, contains('lightweightDesktopSwitch: isWindowsDesktop,'));
-    expect(am, contains('lightweightDesktopSwitch: isWindowsDesktop,'));
+    expect(md3, contains('instantDesktopTap: isDesktopPlatform,'));
+    expect(am, contains('instantDesktopTap: isDesktopPlatform,'));
+    expect(md3, contains('lightweightDesktopSwitch: isDesktopPlatform,'));
+    expect(am, contains('lightweightDesktopSwitch: isDesktopPlatform,'));
     expect(
       source('lib/modules/player/player_tab_pager.dart'),
       contains('Tween<double>(begin: 0.8, end: 1)'),
     );
     expect(
-      RegExp(r'sheetAnimationStyle: isWindowsDesktop').allMatches(md3).length,
+      RegExp(r'sheetAnimationStyle: isDesktopPlatform').allMatches(md3).length,
       2,
     );
     expect(
-      RegExp(r'sheetAnimationStyle: isWindowsDesktop').allMatches(am).length,
+      RegExp(r'sheetAnimationStyle: isDesktopPlatform').allMatches(am).length,
       2,
     );
     expect(md3, contains('MediaQuery.disableAnimationsOf(rootContext)'));

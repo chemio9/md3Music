@@ -41,7 +41,7 @@ void main() {
           isTrue, reason: '$path：更多菜单需要关闭入口');
       expect(
         code.contains(
-          'bool get _pullToCollapseEnabled => !widget.dockMode && !isWindowsDesktop;',
+          'bool get _pullToCollapseEnabled => !widget.dockMode && !supportsDesktopWindowControls;',
         ),
         isTrue,
         reason: '$path：顶栏下拉收起必须在 Windows 关闭',
@@ -203,7 +203,7 @@ void main() {
       final code = codeOf(path);
       expect(
         code.contains(
-          'isWindowsDesktop && !widget.dockMode && _zenMode && !_zenWindowFullscreen',
+          'supportsDesktopWindowControls && !widget.dockMode && _zenMode && !_zenWindowFullscreen',
         ),
         isTrue,
         reason: '$path：拖拽带必须按「窗口模式 Zen」四条件门控',

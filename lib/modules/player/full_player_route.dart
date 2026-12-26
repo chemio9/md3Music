@@ -5,10 +5,10 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, TargetPlatform;
 import 'package:provider/provider.dart';
 
 import '../../core/fx/waves/distortion_wave.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/services/windows_fullscreen.dart';
 import '../../core/theme/motion_constants.dart';
 import '../../providers/theme_provider.dart';
@@ -582,8 +582,7 @@ class DraggablePlayerRoute<T> extends PageRoute<T> {
   /// 显式拖拽或顶栏下拉接管时仍走原来的跟手路径。
   final bool lightweightDesktopEntry;
   bool get usesLightweightDesktopEntry => lightweightDesktopEntry &&
-      defaultTargetPlatform == TargetPlatform.windows && !isDragMode &&
-      topBarDragTotal == null;
+      isDesktopPlatform && !isDragMode && topBarDragTotal == null;
 
   /// 进栈那一刻的底部形态快照（含展开起点矩形），见 [PlayerMorphScene]。
   ///
@@ -1138,14 +1137,14 @@ class DraggablePlayerRoute<T> extends PageRoute<T> {
   Duration get transitionDuration =>
       _waveEntry ? _waveDuration :
       usesLightweightDesktopEntry ? const Duration(milliseconds: 180) :
-      defaultTargetPlatform == TargetPlatform.windows && !isDragMode
+      isDesktopPlatform && !isDragMode
           ? const Duration(milliseconds: 220)
           : kPlayerExpandDuration;
 
   @override
   Duration get reverseTransitionDuration =>
       usesLightweightDesktopEntry ? const Duration(milliseconds: 360) :
-      defaultTargetPlatform == TargetPlatform.windows && !isDragMode
+      isDesktopPlatform && !isDragMode
           ? const Duration(milliseconds: 380)
           : kPlayerCollapseDuration;
 

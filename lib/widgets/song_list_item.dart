@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart' hide RoundedPolygon, CornerRoundin
 import 'package:provider/provider.dart';
 
 import '../core/build_flags.dart';
-import '../core/platform_capabilities.dart' show isWindowsDesktop;
+import '../core/platform_capabilities.dart' show isDesktopPlatform;
 import '../core/remote/tv_menu_key_shortcuts.dart';
 import '../core/services/lyrico_editor.dart';
 import '../core/services/local_tag_refresh_service.dart';
@@ -899,7 +899,7 @@ class SongListItem extends StatelessWidget {
     // 3) InkWell 的 TapGestureRecognizer 按 event.buttons 过滤（次键直接拒绝），
     //    所以右键不会误触 onTap / onLongPress，多选模式的选中切换同样免疫。
     // 显式 opaque：只读行（onTap 为 null）也要能右键，别把命中判定托付给子级。
-    if (!kTvBuild && isWindowsDesktop && _hasMoreMenu) {
+    if (!kTvBuild && isDesktopPlatform && _hasMoreMenu) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onSecondaryTap: () => _showMoreMenu(context),

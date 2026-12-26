@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Directory, Platform;
+import 'dart:io' show Directory;
 
 import 'package:chewie/chewie.dart';
 // chewie 未公开导出 PlayerNotifier（只在内部子树提供）。页面按钮组要与进度条
@@ -16,6 +16,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/build_flags.dart';
 import '../../core/glass/glass_mode.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/remote/tv_menu_key_shortcuts.dart';
 import '../../core/remote/tv_media_key_shortcuts.dart';
 import '../../core/remote/tv_seek_math.dart';
@@ -172,8 +173,8 @@ class _MvPlayerPageState extends State<MvPlayerPage> {
   @override
   void initState() {
     super.initState();
-    if (Platform.isWindows) {
-      SettingsRepository.windowsLiveSettingsRevision.addListener(
+    if (isDesktopPlatform) {
+      SettingsRepository.desktopLiveSettingsRevision.addListener(
         _reloadWindowsDanmakuSettings,
       );
     }
@@ -198,7 +199,9 @@ class _MvPlayerPageState extends State<MvPlayerPage> {
     // 读取「自动画中画」开关：决定按 Home 是否自动进入（默认关闭）
     SettingsRepository().getAutoPipEnabled().then((enabled) {
       if (!mounted) return;
-      setState(() => _autoPipEnabled = Platform.isWindows ? false : enabled);
+      setState(
+        () => _autoPipEnabled = supportsPictureInPicture ? enabled : false,
+      );
       _syncPipActive();
     });
     // USB 独占开启时 MV 无系统音频：若开启「播放 MV 时自动关闭独占」则进入即关闭
@@ -247,8 +250,8 @@ class _MvPlayerPageState extends State<MvPlayerPage> {
 
   @override
   void dispose() {
-    if (Platform.isWindows) {
-      SettingsRepository.windowsLiveSettingsRevision.removeListener(
+    if (isDesktopPlatform) {
+      SettingsRepository.desktopLiveSettingsRevision.removeListener(
         _reloadWindowsDanmakuSettings,
       );
     }
@@ -323,7 +326,7 @@ class _MvPlayerPageState extends State<MvPlayerPage> {
     final playing = controller?.value.isPlaying ?? false;
     final aspectRatio = controller?.value.aspectRatio;
     PipService.instance.setVideoActive(
-      !Platform.isWindows && _autoPipEnabled && playing,
+      supportsPictureInPicture && _autoPipEnabled && playing,
       aspectRatio: (aspectRatio != null && aspectRatio > 0)
           ? aspectRatio
           : null,

@@ -1,9 +1,9 @@
-import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/platform_capabilities.dart';
 import '../../core/theme/app_dimens.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/ink/long_press_ripple.dart';
@@ -89,10 +89,10 @@ class LaunchPadCard extends StatelessWidget {
     // 图标 36 基准 + primary 着色；开壁纸 → 透明浮图标（壁纸透出）。
     final blockMode = !wallpaper;
 
-    // 图标倍数按平台：Android 1.25x、Windows 2x，其余 1x（仅壁纸模式生效）。
-    final iconFactor = Platform.isAndroid
+    // 图标倍数按平台：Android 1.25x、桌面端 2x，其余 1x（仅壁纸模式生效）。
+    final iconFactor = isAndroidPlatform
         ? 1.25
-        : (Platform.isWindows ? 2.0 : 1.0);
+        : (isDesktopPlatform ? 2.0 : 1.0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
