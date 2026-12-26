@@ -50,6 +50,7 @@ import 'core/services/car_with_service.dart';
 import 'core/services/diagnostic_logger.dart';
 import 'core/services/external_media_intent_service.dart';
 import 'core/services/fm_widget_sync.dart';
+import 'core/services/linux_app_lifecycle.dart';
 import 'core/services/lock_screen_action_service.dart';
 import 'core/services/login_expiry_monitor.dart';
 import 'core/services/lyricon_provider_service.dart';
@@ -4329,6 +4330,17 @@ class _MainLayoutState extends State<_MainLayout>
         );
         // 播放落盘（stopForAppExit）与本地服务停止都已完成，硬退安全；
         // 不能退回 SystemNavigator.pop（见上），否则窗口藏进托盘进程常驻。
+        exit(0);
+      }
+    } else if (isLinuxDesktop) {
+      // Linux：MPRIS 停用 + media_kit 播放器释放后结束进程；GTK runner
+      // 没有 Android 的 exitApp 任务通道，不能落到 SystemNavigator.pop。
+      try {
+        await finishLinuxAppExit();
+      } catch (error, stack) {
+        DiagnosticLogger.instance.e(
+          '退出 App：Linux 收尾失败，直接结束进程 $error\n$stack',
+        );
         exit(0);
       }
     } else {

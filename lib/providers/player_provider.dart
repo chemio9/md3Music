@@ -1990,6 +1990,14 @@ class PlayerProvider extends ChangeNotifier with WidgetsBindingObserver {
         if (_isDisposed) return;
         setSpeed(rate);
       };
+      // Linux MPRIS（LoopStatus / Shuffle 属性）只回传「已变更」，由这里按
+      // App 自身的循环/随机语义切换一档；Windows 仍走上面的目标值回调。
+      MediaNotificationService.onToggleLoopMode = () {
+        if (!_isDisposed) toggleLoopMode();
+      };
+      MediaNotificationService.onToggleShuffle = () {
+        if (!_isDisposed) toggleShuffle();
+      };
       // 概念版 4×1 小组件的播放模式键：与播放页底部模式按钮同一条 cyclePlayMode。
       // 装在这里而不是 DesktopLyricService——那里的 _player 是惰性绑定，未开桌面
       // 歌词时为 null，模式键会静默失效。
