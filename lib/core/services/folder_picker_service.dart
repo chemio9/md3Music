@@ -2,6 +2,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../platform_capabilities.dart';
+
 /// Android 原生文件夹选择器：通过 SAF (Storage Access Framework) 打开系统目录选择界面。
 ///
 /// 用户选择的目录 URI 获得持久化读取权限；U 盘必须通过 URI 扫描，
@@ -24,10 +26,9 @@ class FolderPickerService {
   static Future<String?> pickFolder() async {
     try {
       safUnavailable = false;
-      // 按**目标平台**判断，不用 Platform.isWindows：后者在 Windows 宿主上跑
-      // `flutter test` 时也为 true（测试目标其实是 android），会把测试里的选择器
-      // 短路成桌面实现，MethodChannel 一次都不走。
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.windows) {
+      // 桌面端统一走 file_selector（Linux 由 GtkFileChooserNative 承载，
+      // 需要时自动走 xdg-desktop-portal）；Android 保留 SAF 通道。
+      if (isDesktopPlatform) {
         final path = await getDirectoryPath();
         return path;
       }

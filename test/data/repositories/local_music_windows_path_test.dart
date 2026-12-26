@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/utils/audio_scanner.dart';
 import 'package:md3music/data/models/song.dart';
@@ -50,6 +52,32 @@ void main() {
 
     test('默认目录非空', () {
       expect(defaultScanDirsForPlatform, isNotEmpty);
+    });
+
+    test('Linux XDG 目录优先使用 XDG_MUSIC_DIR / XDG_DOWNLOAD_DIR', () {
+      final dirs = linuxXdgScanDirs(const {
+        'XDG_MUSIC_DIR': '/data/music',
+        'XDG_DOWNLOAD_DIR': '/data/downloads',
+        'HOME': '/home/tester',
+      });
+      expect(dirs, containsAll(<String>['/data/music', '/data/downloads']));
+    });
+
+    test('Linux 未设置 XDG 变量时回退到 HOME 下的 Music 与 Downloads', () {
+      final sep = Platform.pathSeparator;
+      final dirs = linuxXdgScanDirs(const {'HOME': '/home/tester'});
+      expect(dirs, contains('/home/tester${sep}Music'));
+      expect(dirs, contains('/home/tester${sep}Downloads'));
+    });
+
+    test('Windows 默认目录仍覆盖音乐、下载与桌面', () {
+      final sep = Platform.pathSeparator;
+      final dirs = windowsDefaultScanDirs(const {
+        'USERPROFILE': r'C:\Users\tester',
+      });
+      expect(dirs, contains('C:\\Users\\tester${sep}Music'));
+      expect(dirs, contains('C:\\Users\\tester${sep}Downloads'));
+      expect(dirs, contains('C:\\Users\\tester${sep}Desktop'));
     });
   });
 

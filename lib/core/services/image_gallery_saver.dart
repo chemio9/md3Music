@@ -1,11 +1,13 @@
 import 'dart:io';
 
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../platform_capabilities.dart';
 import '../utils/app_toast.dart';
 
 /// 保存图片失败时抛出，[message] 可直接展示给用户。
@@ -14,6 +16,11 @@ class ImageSaveException implements Exception {
   const ImageSaveException(this.message);
   @override
   String toString() => 'ImageSaveException: $message';
+}
+
+/// 用户在桌面保存对话框中取消。
+class ImageSaveCancelled extends ImageSaveException {
+  const ImageSaveCancelled() : super('已取消保存');
 }
 
 /// 下载图片字节的注入点（测试用；生产走 [http]）。
@@ -107,6 +114,9 @@ class ImageGallerySaver {
 
     final bytes = await downloadImageBytes(uri, fetcher: fetcher);
     final fileName = imageFileNameFor(uri, now ?? DateTime.now());
+    if (isDesktopPlatform) {
+      return _saveWithDialog(bytes, fileName);
+    }
     final dir = await (tempDir ?? getTemporaryDirectory)();
     final file = File('${dir.path}${Platform.pathSeparator}$fileName');
     // 不在此处删除临时文件：原生在后台线程复制该文件（见 ImageSaverPlugin），
@@ -136,8 +146,11 @@ class ImageGallerySaver {
   }) async {
     if (bytes.isEmpty) throw const ImageSaveException('图片内容为空');
     if (bytes.length > maxBytes) throw const ImageSaveException('图片过大');
-    final dir = await (tempDir ?? getTemporaryDirectory)();
     final safeName = fileName.trim().isEmpty ? 'MD3Music.png' : fileName.trim();
+    if (isDesktopPlatform) {
+      return _saveToDownloads(bytes, safeName);
+    }
+    final dir = await (tempDir ?? getTemporaryDirectory)();
     final file = File('${dir.path}${Platform.pathSeparator}$safeName');
     // 同上下载链路：原生异步复制，调用返回后不立即删除临时文件。
     try {
@@ -162,8 +175,10 @@ class ImageGallerySaver {
     showToast('正在保存图片…');
     try {
       await saveImageToGallery(url);
-      showToast('已保存到相册');
+      showToast(isAndroidPlatform ? '已保存到相册' : '图片已保存');
       return true;
+    } on ImageSaveCancelled {
+      return false;
     } on ImageSaveException catch (e) {
       showToast('保存失败：${e.message}');
       return false;
@@ -172,5 +187,66 @@ class ImageGallerySaver {
       showToast('保存失败');
       return false;
     }
+  }
+
+  static XTypeGroup _desktopTypeGroupFor(String fileName) {
+    final dot = fileName.lastIndexOf('.');
+    final extension = dot < 0 || dot == fileName.length - 1
+        ? 'jpg'
+        : fileName.substring(dot + 1).toLowerCase();
+    return XTypeGroup(label: '图片', extensions: [extension]);
+  }
+
+  /// 桌面端：弹出保存对话框，取消时抛 [ImageSaveCancelled]。
+  static Future<String> _saveWithDialog(
+    Uint8List bytes,
+    String fileName,
+  ) async {
+    final location = await getSaveLocation(
+      suggestedName: fileName,
+      acceptedTypeGroups: [_desktopTypeGroupFor(fileName)],
+    );
+    if (location == null) throw const ImageSaveCancelled();
+    final file = File(location.path);
+    try {
+      await file.writeAsBytes(bytes, flush: true);
+    } on FileSystemException catch (e) {
+      throw ImageSaveException('写入文件失败：${e.message}');
+    }
+    return file.path;
+  }
+
+  /// 桌面端无对话框场景（分享卡片等）：直接写入下载目录。
+  static Future<String> _saveToDownloads(
+    Uint8List bytes,
+    String fileName,
+  ) async {
+    final directory =
+        await getDownloadsDirectory() ??
+        await getApplicationDocumentsDirectory();
+    await directory.create(recursive: true);
+    final file = _uniqueDesktopFile(directory, fileName);
+    try {
+      await file.writeAsBytes(bytes, flush: true);
+    } on FileSystemException catch (e) {
+      throw ImageSaveException('写入文件失败：${e.message}');
+    }
+    return file.path;
+  }
+
+  static File _uniqueDesktopFile(Directory directory, String fileName) {
+    final sep = Platform.pathSeparator;
+    var file = File('${directory.path}$sep$fileName');
+    if (!file.existsSync()) return file;
+    final dot = fileName.lastIndexOf('.');
+    final stem = dot > 0 ? fileName.substring(0, dot) : fileName;
+    final extension = dot > 0 ? fileName.substring(dot) : '';
+    for (var index = 1; index < 1000; index++) {
+      file = File('${directory.path}$sep${stem}_$index$extension');
+      if (!file.existsSync()) return file;
+    }
+    return File(
+      '${directory.path}$sep${stem}_${DateTime.now().microsecondsSinceEpoch}$extension',
+    );
   }
 }
