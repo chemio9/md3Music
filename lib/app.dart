@@ -51,6 +51,7 @@ import 'core/services/diagnostic_logger.dart';
 import 'core/services/external_media_intent_service.dart';
 import 'core/services/fm_widget_sync.dart';
 import 'core/services/linux_app_lifecycle.dart';
+import 'core/services/linux_desktop_window_service.dart';
 import 'core/services/lock_screen_action_service.dart';
 import 'core/services/login_expiry_monitor.dart';
 import 'core/services/lyricon_provider_service.dart';
@@ -2374,6 +2375,11 @@ class _MainLayoutState extends State<_MainLayout>
     });
     // 监听应用生命周期：detached（进程被系统销毁前的最后窗口）时尝试关停本地 API 服务器
     WidgetsBinding.instance.addObserver(this);
+    if (isLinuxDesktop) {
+      unawaited(
+        LinuxDesktopWindowService.instance.initialize(onQuit: _exitApp),
+      );
+    }
     // 监听 shortcut 入口的 tab 切换请求（来自 main.dart 的 handleShortcut）
     shortcutTabRequest.addListener(_handleShortcutTabRequest);
     // 监听外部音频打开请求（文件管理器「用其他应用打开」）

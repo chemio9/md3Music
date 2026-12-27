@@ -100,6 +100,9 @@ dependencies:
   video_player_media_kit: ^2.0.0
   # Linux MPRIS（媒体键 / 系统媒体控制中心）；Windows 仍走原生 SMTC。
   flutter_media_session: ^3.3.2
+  # Linux 窗口控制（最大化 / 全屏 / 关闭到托盘 / 窗口状态）与系统托盘。
+  window_manager: ^0.6.0
+  tray_manager: ^0.8.3
   # 诊断日志导出：系统分享面板（Android ACTION_SEND / Windows 系统分享），自带 FileProvider
   share_plus: ^13.3.0
   # 诊断日志导出：纯 Dart zip 打包（无原生代码，跨平台）

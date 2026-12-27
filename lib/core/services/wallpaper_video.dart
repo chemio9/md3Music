@@ -135,9 +135,15 @@ class WallpaperVideo with WidgetsBindingObserver {
   /// 窗口是否可见（最小化 / 收进托盘 / 隐藏 均为 false）。
   ///
   /// Windows 原生 runner 通过 `md3music/window_tray` 的
-  /// `onWindowVisibility` 上报（见 [handleNativeCall]）；其它平台恒 true，
-  /// 由 [WidgetsBindingObserver] 的应用生命周期兜底。
+  /// `onWindowVisibility` 上报（见 [handleNativeCall]）；Linux 由窗口服务直接
+  /// 调用 [setWindowVisible]；其它平台恒 true，由应用生命周期兜底。
   static final ValueNotifier<bool> windowVisible = ValueNotifier<bool>(true);
+
+  /// 同步窗口可见性并触发视频壁纸释放/重建。
+  static void setWindowVisible(bool visible) {
+    windowVisible.value = visible;
+    instance._onVisibilityChanged();
+  }
 
   /// 分发原生 `md3music/window_tray` 通道里与本服务相关的入站调用。
   ///
@@ -146,11 +152,10 @@ class WallpaperVideo with WidgetsBindingObserver {
     if (call.method != 'onWindowVisibility') return false;
     final args = call.arguments;
     if (args is bool) {
-      windowVisible.value = args;
+      setWindowVisible(args);
     } else if (args is Map) {
-      windowVisible.value = args['visible'] == true;
+      setWindowVisible(args['visible'] == true);
     }
-    instance._onVisibilityChanged();
     return true;
   }
 

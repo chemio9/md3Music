@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../platform_capabilities.dart' show isWindowsDesktop;
+import '../platform_capabilities.dart' show isLinuxDesktop, isWindowsDesktop;
+import 'linux_desktop_window_service.dart';
 
 /// 自绘最大化键的指针状态（原生 → Dart）。
 ///
@@ -36,20 +37,55 @@ class WindowsWindowControls {
   static const MethodChannel _channel = MethodChannel('md3music/window_tray');
 
   /// 交给原生 `HTCAPTION` 进入系统窗口拖动；全屏时原生侧会忽略。
-  static Future<void> startDrag() => _invoke('startDrag');
+  static Future<void> startDrag() async {
+    if (isLinuxDesktop) {
+      LinuxDesktopWindowService.instance.startDrag();
+      return;
+    }
+    await _invoke('startDrag');
+  }
 
-  static Future<void> minimize() => _invoke('minimize');
+  static Future<void> minimize() async {
+    if (isLinuxDesktop) {
+      LinuxDesktopWindowService.instance.minimize();
+      return;
+    }
+    await _invoke('minimize');
+  }
 
   /// 最大化 / 还原；全屏时原生侧语义为退出全屏。
-  static Future<void> toggleMaximize() => _invoke('toggleMaximize');
+  static Future<bool?> toggleMaximize() async {
+    if (isLinuxDesktop) {
+      return LinuxDesktopWindowService.instance.toggleMaximize();
+    }
+    return _invokeBool('toggleMaximize');
+  }
 
   /// 复用 WM_CLOSE：有托盘时隐藏到托盘，不绕过既有退出逻辑。
-  static Future<void> closeWindow() => _invoke('closeWindow');
+  static Future<void> closeWindow() async {
+    if (isLinuxDesktop) {
+      LinuxDesktopWindowService.instance.closeWindow();
+      return;
+    }
+    await _invoke('closeWindow');
+  }
+
+  static Future<bool?> isMaximized() async {
+    if (isLinuxDesktop) {
+      return LinuxDesktopWindowService.instance.isMaximized();
+    }
+    return _invokeBool('isMaximized');
+  }
 
   /// 「窗口关闭行为」二选一：true = 缩到状态栏（隐藏窗口），false = 直接退出
   /// （WM_CLOSE 走 requestQuit 握手真退进程）。设置页切换时下发。
-  static Future<void> setCloseToTray(bool enabled) =>
-      _invoke('setCloseBehavior', <String, Object>{'toTray': enabled});
+  static Future<void> setCloseToTray(bool enabled) async {
+    if (isLinuxDesktop) {
+      LinuxDesktopWindowService.instance.setCloseToTray(enabled);
+      return;
+    }
+    await _invoke('setCloseBehavior', <String, Object>{'toTray': enabled});
+  }
 
   /// 自绘最大化键的悬停/按压状态。三键行订阅它驱动高亮。
   static final ValueNotifier<WindowsCaptionPointerState> maxButtonPointer =
@@ -136,6 +172,24 @@ class WindowsWindowControls {
       // Widget 测试 / 非同一构建的 runner 没有原生实现。
     } on PlatformException catch (error) {
       debugPrint('Windows window control $method failed: $error');
+    }
+  }
+
+  static Future<bool?> _invokeBool(
+    String method, [
+    Map<String, Object>? arguments,
+  ]) async {
+    if (!isWindowsDesktop) return null;
+    try {
+      return await _channel.invokeMethod<bool>(
+        method,
+        arguments ?? <String, Object>{},
+      );
+    } on MissingPluginException {
+      return null;
+    } on PlatformException catch (error) {
+      debugPrint('Windows window control $method failed: $error');
+      return null;
     }
   }
 }

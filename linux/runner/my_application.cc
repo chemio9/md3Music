@@ -9,24 +9,108 @@
 
 struct _MyApplication {
   GtkApplication parent_instance;
-  char** dart_entrypoint_arguments;
+  GtkWindow* window;
+  FlMethodChannel* external_media_channel;
+  gboolean first_frame_rendered;
+  gboolean external_media_ready;
+  gchar* pending_uri;
+  gchar* pending_path;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
-// Called when first Flutter frame received.
-static void first_frame_cb(MyApplication* self, FlView* view) {
-  gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
+static FlValue* build_external_media_value(const gchar* uri,
+                                           const gchar* path) {
+  FlValue* value = fl_value_new_map();
+  fl_value_set_string_take(value, "uri", fl_value_new_string(uri));
+  fl_value_set_string_take(value, "path", fl_value_new_string(path));
+  return value;
 }
 
-// Implements GApplication::activate.
-static void my_application_activate(GApplication* application) {
-  MyApplication* self = MY_APPLICATION(application);
+static void push_external_media(MyApplication* self,
+                                const gchar* uri,
+                                const gchar* path) {
+  if (!self->external_media_channel || !self->external_media_ready) return;
+  g_autoptr(FlValue) args = build_external_media_value(uri, path);
+  fl_method_channel_invoke_method(self->external_media_channel,
+                                  "onExternalMedia", args, nullptr, nullptr,
+                                  nullptr);
+}
+
+static void queue_external_media(MyApplication* self, GFile* file) {
+  g_autofree gchar* file_path = g_file_get_path(file);
+  if (!file_path) return;
+  g_autofree gchar* path = g_canonicalize_filename(file_path, nullptr);
+  g_autofree gchar* uri = g_file_get_uri(file);
+
+  g_free(self->pending_uri);
+  g_free(self->pending_path);
+  self->pending_uri = g_strdup(uri);
+  self->pending_path = g_strdup(path);
+
+  if (self->external_media_ready) {
+    push_external_media(self, uri, path);
+    g_clear_pointer(&self->pending_uri, g_free);
+    g_clear_pointer(&self->pending_path, g_free);
+  }
+}
+
+static void external_media_method_call_cb(FlMethodChannel* channel,
+                                         FlMethodCall* method_call,
+                                         gpointer user_data) {
+  (void)channel;
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gchar* name = fl_method_call_get_name(method_call);
+  if (g_strcmp0(name, "takePendingMedia") != 0) {
+    fl_method_call_respond_not_implemented(method_call, nullptr);
+    return;
+  }
+
+  self->external_media_ready = TRUE;
+  g_autoptr(FlValue) result = nullptr;
+  if (self->pending_path) {
+    result = build_external_media_value(self->pending_uri, self->pending_path);
+    g_clear_pointer(&self->pending_uri, g_free);
+    g_clear_pointer(&self->pending_path, g_free);
+  }
+
+  g_autoptr(GError) error = nullptr;
+  if (!fl_method_call_respond_success(method_call, result, &error)) {
+    g_warning("Failed to respond to takePendingMedia: %s", error->message);
+  }
+}
+
+static void window_destroyed(GtkWidget* widget, gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (self->window != GTK_WINDOW(widget)) return;
+  self->window = nullptr;
+  self->first_frame_rendered = FALSE;
+  self->external_media_ready = FALSE;
+  g_clear_object(&self->external_media_channel);
+}
+
+static void first_frame_cb(MyApplication* self, FlView* view) {
+  (void)view;
+  self->first_frame_rendered = TRUE;
+  if (!self->window) return;
+  gtk_widget_show(GTK_WIDGET(self->window));
+  gtk_window_present(self->window);
+}
+
+static void present_window(MyApplication* self) {
+  if (!self->window || !self->first_frame_rendered) return;
+  gtk_widget_show(GTK_WIDGET(self->window));
+  gtk_window_present(self->window);
+}
+
+static void create_main_window(MyApplication* self) {
   GtkWindow* window =
-      GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
+      GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(self)));
+  self->window = window;
+  g_signal_connect(window, "destroy", G_CALLBACK(window_destroyed), self);
 
   // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
+  // by applications and is the setup most people will be using (e.g. Ubuntu
   // desktop).
   // If running on X and not using GNOME then just use a traditional title bar
   // in case the window manager does more exotic layout, e.g. tiling.
@@ -55,9 +139,6 @@ static void my_application_activate(GApplication* application) {
   gtk_window_set_default_size(window, 1280, 720);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
-  fl_dart_project_set_dart_entrypoint_arguments(
-      project, self->dart_entrypoint_arguments);
-
   FlView* view = fl_view_new(project);
   GdkRGBA background_color;
   // Background defaults to black, override it here if necessary, e.g. #00000000
@@ -75,59 +156,63 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
+  self->external_media_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "com.md3music.md3music/external_media", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->external_media_channel, external_media_method_call_cb, self,
+      nullptr);
+
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
-// Implements GApplication::local_command_line.
-static gboolean my_application_local_command_line(GApplication* application,
-                                                  gchar*** arguments,
-                                                  int* exit_status) {
+// Implements GApplication::activate.
+static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
-  // Strip out the first argument as it is the binary name.
-  self->dart_entrypoint_arguments = g_strdupv(*arguments + 1);
-
-  g_autoptr(GError) error = nullptr;
-  if (!g_application_register(application, nullptr, &error)) {
-    g_warning("Failed to register: %s", error->message);
-    *exit_status = 1;
-    return TRUE;
+  if (!self->window) {
+    create_main_window(self);
+    return;
   }
+  present_window(self);
+}
 
-  g_application_activate(application);
-  *exit_status = 0;
-
-  return TRUE;
+// Implements GApplication::open.
+static void my_application_open(GApplication* application,
+                                GFile** files,
+                                gint n_files,
+                                const gchar* hint) {
+  (void)hint;
+  MyApplication* self = MY_APPLICATION(application);
+  if (!self->window) create_main_window(self);
+  for (gint i = 0; i < n_files; ++i) {
+    queue_external_media(self, files[i]);
+  }
+  present_window(self);
 }
 
 // Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
-
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
 }
 
 // Implements GApplication::shutdown.
 static void my_application_shutdown(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application shutdown.
-
   G_APPLICATION_CLASS(my_application_parent_class)->shutdown(application);
 }
 
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
-  g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
+  g_clear_object(&self->external_media_channel);
+  g_clear_pointer(&self->pending_uri, g_free);
+  g_clear_pointer(&self->pending_path, g_free);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 
 static void my_application_class_init(MyApplicationClass* klass) {
   G_APPLICATION_CLASS(klass)->activate = my_application_activate;
-  G_APPLICATION_CLASS(klass)->local_command_line =
-      my_application_local_command_line;
+  G_APPLICATION_CLASS(klass)->open = my_application_open;
   G_APPLICATION_CLASS(klass)->startup = my_application_startup;
   G_APPLICATION_CLASS(klass)->shutdown = my_application_shutdown;
   G_OBJECT_CLASS(klass)->dispose = my_application_dispose;
@@ -139,10 +224,10 @@ MyApplication* my_application_new() {
   // Set the program name to the application ID, which helps various systems
   // like GTK and desktop environments map this running application to its
   // corresponding .desktop file. This ensures better integration by allowing
-  // the application to be recognized beyond its binary name.
+  // the application to be recognized beyond the binary name.
   g_set_prgname(APPLICATION_ID);
 
   return MY_APPLICATION(g_object_new(my_application_get_type(),
                                      "application-id", APPLICATION_ID, "flags",
-                                     G_APPLICATION_NON_UNIQUE, nullptr));
+                                     G_APPLICATION_HANDLES_OPEN, nullptr));
 }
