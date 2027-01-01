@@ -182,9 +182,9 @@ Linux 桌面便携包暂不进入自动 Release，需要通过手动工作流 `B
 - **Rust** stable（用于构建嵌入式 API 服务器，若使用已提交的 `.so` 可跳过；Windows 桌面构建要求 cargo ≥ 1.85）
 - **Android Studio** / VS Code
 - **Android NDK** 28.2.13676358（用于 Rust 交叉编译）
-- **JDK 17**（Android Gradle 构建使用）
+- **JDK 21**（Android Gradle 构建使用）
 
-已验证构建环境：Flutter 3.50.1、Dart 3.14.0、Android NDK 28.2.13676358。Android `compileSdk = 36`、`targetSdk = 35`。
+已验证构建环境：Flutter 3.50.1、Dart 3.14.0、Android NDK 28.2.13676358。Android `compileSdk = 37`、`targetSdk = 35`。
 
 ### 1. 克隆项目
 

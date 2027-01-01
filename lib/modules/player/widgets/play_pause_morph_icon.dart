@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// play↔pause 双轨实心形变图标（AM 播放器中央按钮）。
 ///

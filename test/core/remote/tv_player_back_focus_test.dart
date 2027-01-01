@@ -17,7 +17,7 @@
 //     因为 tab 栏是 pager 的兄弟节点、不在内容区作用域内。
 
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

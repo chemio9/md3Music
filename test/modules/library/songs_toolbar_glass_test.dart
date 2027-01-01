@@ -11,7 +11,7 @@
 // 2. 玻璃开 → 走玻璃钮 + prism 菜单；
 // 3. 运行中翻转开关 → 立即换型（glass 是构造参数，必须有人订阅开关）。
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/prism_ui.dart' as prism;
 

@@ -2,7 +2,7 @@ import 'dart:math' show max, min;
 import 'dart:ui' as ui;
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:prism_ui/prism_ui.dart' as prism;
 
 import '../../../core/glass/glass_mode.dart';

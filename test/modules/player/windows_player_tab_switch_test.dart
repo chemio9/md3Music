@@ -1,8 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' as m3;
 import 'package:md3music/modules/player/player_tab_pager.dart';
 import 'package:md3music/widgets/player_tab_strip.dart';
 
@@ -20,7 +19,7 @@ class _Harness extends StatefulWidget {
 }
 
 class _HarnessState extends State<_Harness> with TickerProviderStateMixin {
-  late final m3.TabController controller = m3.TabController(
+  late final TabController controller = TabController(
     length: 3,
     vsync: this,
   );

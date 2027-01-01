@@ -603,7 +603,7 @@ class TtmlParser {
   /// 属性读取（含命名空间 fallback，参考 Lyrico Element.attr）。
   static String? _attr(XmlElement e, String localName, String? namespace) {
     if (namespace != null) {
-      final v = e.getAttribute(localName, namespace: namespace);
+      final v = e.getAttribute(localName, namespaceUri: namespace);
       if (v != null && v.isNotEmpty) return v;
     }
     final v = e.getAttribute(localName);

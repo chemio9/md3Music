@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/services/device_capabilities.dart';
 import '../core/services/direct_pcm_service.dart';

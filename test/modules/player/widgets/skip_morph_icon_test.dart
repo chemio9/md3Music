@@ -8,7 +8,7 @@
 // 4) 全程采样不越出 24×24 视箱，绘制器可无异常绘制且只在输入变化时重绘。
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:md3music/modules/player/widgets/skip_morph_icon.dart';

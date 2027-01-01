@@ -1,5 +1,5 @@
 // 菜单头封面收缩（「下一首播放」菜单内阶段）：终态正圆矩形 / 中途卸载兜底。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:md3music/data/models/song.dart';

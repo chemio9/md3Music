@@ -1,5 +1,5 @@
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// tv: 播放页传输行两端次要动作（播放模式 / 收藏）的遥控单停点包装。
 ///

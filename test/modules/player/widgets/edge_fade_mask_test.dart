@@ -9,7 +9,7 @@
 //    本组件只应有界使用，无界宽度不在覆盖范围）；
 // 5) 设置仓：amLandscapeEdgeFade 默认开启（缺失/读取失败回 true），
 //    setter 先更新内存镜像（播放页即时生效）再落盘，getter 回填镜像。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

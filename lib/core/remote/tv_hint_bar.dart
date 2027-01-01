@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// tv: 遥控键位提示条——当前焦点控件支持哪些按键，显示在画面顶部一行。
 ///

@@ -9,7 +9,6 @@
 // 因此本测试的宿主**必须**是 material_ui 的 App/Scaffold，不能用 flutter/material
 // 的 Scaffold 糊过去（那样永远测不出这个坑）。面板自身那层
 // `Material(type: MaterialType.transparency)` 是修复本体，删掉它本用例应当变红。
-import 'package:flutter/material.dart' as fm;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 // ignore: depend_on_referenced_packages
@@ -42,11 +41,10 @@ void main() {
 
   /// material_ui 的 `MaterialApp` + `Scaffold`：与真机设置页完全同构的宿主。
   ///
-  /// `Scaffold` 一定解析到 material_ui 的那个 —— 本文件以 `mui` 前缀 import，
-  /// 避免和 `fm`（flutter/material）混名。
+  /// `Scaffold` 一定解析到 material_ui 的那个。
   Future<void> pumpUnderMaterialUiHost(WidgetTester tester) async {
     // 视口放大：面板很长，四块分区都要能构建到（不影响判定点）。
-    tester.view.physicalSize = const fm.Size(900, 2400);
+    tester.view.physicalSize = const mui.Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -78,7 +76,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(DesktopLyricSettingsPanel), findsOneWidget);
     // 面板真的构建出内容（不是被 ErrorWidget 顶成红块）
-    expect(find.byType(fm.InkWell), findsWidgets);
+    expect(find.byType(mui.InkWell), findsWidgets);
   });
 
   testWidgets('material_ui 宿主下展开「自调颜色」不炸（隐藏分支也要有 Material）',
@@ -99,8 +97,8 @@ void main() {
       (WidgetTester tester) async {
     await pumpUnderMaterialUiHost(tester);
 
-    // SwitchListTile 是 flutter/material 的 ink 组件，最容易踩本坑。
-    expect(find.byType(fm.SwitchListTile), findsWidgets);
+    // SwitchListTile 依赖祖先 Material，最容易踩本坑。
+    expect(find.byType(mui.SwitchListTile), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

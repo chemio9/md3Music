@@ -23,7 +23,7 @@
 // 真实播放链路要 just_audio 平台实现，与键位无关；构造期仍会跑 _initAudioService，
 // 所以要注入 AudioServiceLoader 桩。
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/widgets/desktop_input_layer.dart';

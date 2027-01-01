@@ -9,11 +9,10 @@
 //   flutter test test/widgets/tv_dropdown_menu_test.dart --dart-define=MD3_TV=true
 
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_core/m3e_core.dart';
-import 'package:material_ui/material_ui.dart' as mu;
+import 'package:material_ui/material_ui.dart' hide RoundedPolygon, CornerRounding;
 import 'package:md3music/core/build_flags.dart';
 import 'package:md3music/widgets/tv_dropdown_menu.dart';
 
@@ -26,10 +25,10 @@ import 'package:md3music/widgets/tv_dropdown_menu.dart';
 /// material_ui 的 MaterialUiCompatibilityBridge 把 flutter 的 Theme/Localizations
 /// 桥接给第三方依赖（`lib/app.dart` 同一手法），测试骨架照抄这个结构。
 Widget _tvApp(Widget child) {
-  return mu.MaterialApp(
+  return MaterialApp(
     builder: (context, inner) {
       // ignore: deprecated_member_use
-      final bridged = mu.MaterialUiCompatibilityBridge(
+      final bridged = MaterialUiCompatibilityBridge(
         child: inner ?? const SizedBox.shrink(),
       );
       return Dpad.wrap(theme: const DpadThemeData())(context, bridged);

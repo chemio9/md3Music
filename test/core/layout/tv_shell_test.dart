@@ -4,7 +4,7 @@
 // 按 AGENTS §12 惯例整体壳层走真机验收。
 
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

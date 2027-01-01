@@ -1,7 +1,7 @@
 // TvPlayerTabBar 行为契约测试：聚焦段即切页（左右键直切，免 OK）。
 
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

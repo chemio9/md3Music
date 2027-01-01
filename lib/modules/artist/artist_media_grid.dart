@@ -4,7 +4,7 @@
 // 故卡片自带一层 flutter/material 的 Material。
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/build_flags.dart';
 import '../../core/remote/tv_scroll_region.dart';

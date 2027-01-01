@@ -6,7 +6,7 @@
 //    窄横屏 ~82dp 与平板展开 ~464dp 的封面；
 // 3. 取色一律由宿主传 ColorScheme.shadow（本仓卖点是动态取色，写死黑色在浅色
 //    主题下会脏）；投影纯绘制，不得为阴影额外占位。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/modules/player/player_cover_morph.dart';
 import 'package:md3music/modules/player/player_cover_shadow.dart';

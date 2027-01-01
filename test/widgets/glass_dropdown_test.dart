@@ -11,10 +11,9 @@
 // 4. 展开形变层（platter）取到的 prism 主题必须与当前明暗档一致
 //    （深色模式曾先闪一块浅色玻璃，见 §7.7）。
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_core/m3e_core.dart';
-import 'package:material_ui/material_ui.dart' as mu;
+import 'package:material_ui/material_ui.dart' hide RoundedPolygon, CornerRounding;
 import 'package:prism_ui/prism_ui.dart' as prism;
 
 import 'package:md3music/core/glass/glass_layer.dart';
@@ -40,8 +39,8 @@ Widget _host(
   Brightness brightness = Brightness.light,
   GlassTier tier = GlassTier.standard,
 }) {
-  return mu.MaterialApp(
-    theme: mu.ThemeData(brightness: brightness),
+  return MaterialApp(
+    theme: ThemeData(brightness: brightness),
     localizationsDelegates: const [GlassUiLocalizations.delegate],
     builder: (context, inner) => ListenableBuilder(
       listenable: kLiquidGlassEnabled,
@@ -51,7 +50,7 @@ Widget _host(
         child: inner!,
       ),
     ),
-    home: mu.Scaffold(body: Center(child: child)),
+    home: Scaffold(body: Center(child: child)),
   );
 }
 
@@ -128,7 +127,7 @@ void main() {
     // 但字段仍是实色面 + ink，且能显示当前值。
     // 注意 InkWell 必须用 material_ui 的同名类型：本文件 import 的是
     // material_ui（与 app.dart 一致），flutter/material 的 InkWell 是另一个类型。
-    expect(find.byType(mu.InkWell), findsWidgets);
+    expect(find.byType(InkWell), findsWidgets);
     expect(find.text('选项 B'), findsOneWidget);
 
     // 点击后展开的选项才是玻璃。

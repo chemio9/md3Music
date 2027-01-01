@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 计算渐隐带宽度（logical px）：按容器宽取 [fadeRatio] 比例后，
 /// 钳制在 [minFade]–[maxFade]。导出纯函数便于单元测试钳制边界。

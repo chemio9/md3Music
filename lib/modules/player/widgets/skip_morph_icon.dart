@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// AM 切歌键方向：上一首是下一首的水平镜像。
 enum SkipMorphDirection { previous, next }

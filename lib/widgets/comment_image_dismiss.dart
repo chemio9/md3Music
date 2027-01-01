@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 全屏图片「甩回评论区小图」的几何与阈值（纯函数，便于单测）。
 ///

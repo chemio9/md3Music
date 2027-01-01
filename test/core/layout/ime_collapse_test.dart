@@ -1,8 +1,5 @@
-import 'package:flutter/material.dart';
-// 搜索页真正用的输入框是 material_ui 的 TextField（与 flutter 版同构、不同名解析），
-// 焦点判据必须对它也成立，故单独带别名引一份。
-import 'package:material_ui/material_ui.dart' as mu;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:md3music/core/layout/ime_collapse.dart';
 
@@ -102,15 +99,15 @@ void main() {
   });
 
   testWidgets('material_ui 的输入框（搜索页实际用的那个）同样能被认出', (tester) async {
-    // 必须用 material_ui 自己的 MaterialApp/Material：mu.TextField 解析到的是
+    // 必须用 material_ui 自己的 MaterialApp/Material：TextField 解析到的是
     // material_ui 同名的 MaterialLocalizations/Material，flutter 版 MaterialApp
     // 提供的那份对不上（表现为「No MaterialLocalizations found」）。
     await tester.pumpWidget(
-      mu.MaterialApp(
+      MaterialApp(
         home: Scaffold(
           resizeToAvoidBottomInset: false,
-          body: mu.Material(
-            type: mu.MaterialType.transparency,
+          body: Material(
+            type: MaterialType.transparency,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -118,7 +115,7 @@ void main() {
                   padding: const EdgeInsets.all(8),
                   child: SizedBox(
                     height: 64,
-                    child: mu.TextField(),
+                    child: TextField(),
                   ),
                 ),
                 const ImeCollapse(
@@ -133,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(height(tester), barHeight);
 
-    await tester.showKeyboard(find.byType(mu.TextField));
+    await tester.showKeyboard(find.byType(TextField));
     await tester.pumpAndSettle();
     expect(
       height(tester),

@@ -12,7 +12,7 @@
 //
 // 所以这里钉住的不是「有没有写 Semantics」，而是**它有没有真的成为一个独立
 // 的语义节点** —— 这才是读屏能用与不能用的分界。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/a11y/semantic_slider.dart';
@@ -32,7 +32,10 @@ void main() {
       });
     }
 
-    walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+    walk(
+      tester.binding.renderViews.first.owner!.semanticsOwner!
+          .rootSemanticsNode!,
+    );
     return out;
   }
 
@@ -63,9 +66,9 @@ void main() {
       );
 
       final nodes = allNodes(tester);
-      final sliders = nodes.where((n) => n.getSemanticsData().hasFlag(
-            SemanticsFlag.isSlider,
-          ));
+      final sliders = nodes.where(
+        (n) => n.getSemanticsData().flagsCollection.isSlider,
+      );
 
       expect(sliders, isNotEmpty, reason: '必须存在独立的 slider 语义节点');
       final data = sliders.first.getSemanticsData();
@@ -102,7 +105,7 @@ void main() {
 
       final sliderData = allNodes(tester)
           .map((n) => n.getSemanticsData())
-          .firstWhere((d) => d.hasFlag(SemanticsFlag.isSlider));
+          .firstWhere((d) => d.flagsCollection.isSlider);
 
       // 关键回归：未加 container 时这里会变成 '音量 猜你想找' 这类杂糅串。
       expect(
@@ -142,7 +145,7 @@ void main() {
 
       final sliders = allNodes(tester)
           .map((n) => n.getSemanticsData())
-          .where((d) => d.hasFlag(SemanticsFlag.isSlider))
+          .where((d) => d.flagsCollection.isSlider)
           .toList();
 
       expect(sliders.length, 3, reason: '三个滑条必须是三个独立节点，而非一个合并节点');

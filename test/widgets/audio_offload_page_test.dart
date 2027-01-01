@@ -13,7 +13,7 @@
 //
 // 注意：[AudioOffloadService] 是进程级单例且无 reset 入口，所以「无快照」用例必须
 // 排在写入快照的用例之前（本文件按声明顺序执行）。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

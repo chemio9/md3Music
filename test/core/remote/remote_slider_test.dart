@@ -22,7 +22,7 @@
 // 非 TV 契约用例用 skip 互斥：TV 契约需单跑
 //   flutter test test/core/remote/remote_slider_test.dart --dart-define=MD3_TV=true
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/build_flags.dart';

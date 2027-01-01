@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/platform_capabilities.dart';
 import '../core/services/depth_cover_feature.dart';

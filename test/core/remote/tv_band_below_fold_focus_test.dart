@@ -18,7 +18,7 @@
 //   flutter test test/core/remote/tv_band_below_fold_focus_test.dart --dart-define=MD3_TV=true
 
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/build_flags.dart';

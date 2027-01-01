@@ -12,7 +12,6 @@
 //
 // 依赖注入：服务层没有测试 fake 注入口，按契约 mock 原生通道
 // `com.md3music.md3music/audio_offload` 的四个读取方法。
-import 'package:flutter/material.dart' as fm;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' as mui;
@@ -160,7 +159,7 @@ void main() {
     // 核心断言：build 期没有异常（§4.13 复发时这里会是 No Material widget found）。
     expect(tester.takeException(), isNull);
     expect(find.text('硬件解码播放'), findsOneWidget);
-    expect(find.byType(fm.SwitchListTile), findsOneWidget);
+    expect(find.byType(mui.SwitchListTile), findsOneWidget);
 
     // 解码器能力折叠 header 常驻 + 摘要在收起态可见（不只是开关活着）。
     expect(find.text('设备解码器能力'), findsOneWidget);
@@ -169,8 +168,8 @@ void main() {
       findsOneWidget,
     );
 
-    // 两个折叠 header 用的都是 flutter/material 的 InkWell：在 material_ui 宿主
-    // 下能点，点开后内容渲染也不抛异常。
+    // 两个折叠 header 的 InkWell 在 material_ui 宿主下能点，
+    // 点开后内容渲染也不抛异常。
     await tester.tap(find.text('设备解码器能力'));
     await tester.pump();
     expect(tester.takeException(), isNull);

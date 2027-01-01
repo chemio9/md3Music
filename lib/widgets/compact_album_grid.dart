@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart' as flutter;
 import 'package:material_ui/material_ui.dart';
 import '../core/layout/responsive_layout.dart';
 import '../core/remote/tv_card_focus.dart';
@@ -156,8 +155,8 @@ class CompactAlbumGrid extends StatelessWidget {
     return TvCardFocus(
       onSelect: () => onTap(index),
       debugLabel: 'explore-mini-row',
-      child: flutter.Material(
-        type: flutter.MaterialType.transparency,
+      child: Material(
+        type: MaterialType.transparency,
         child: row,
       ),
     );

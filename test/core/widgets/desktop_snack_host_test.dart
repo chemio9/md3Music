@@ -2,7 +2,7 @@
 // - showToast 在 Windows 分流到 desktopSnackMessages 流，宿主订阅后呈现；
 // - 位置为宿主坐标顶部（Positioned.top=32，躲开窗口标题栏）；
 // - 短时长 ≈2s / 长时长 ≈3.5s 自动消失；连发消息替换当前条并重置计时。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/layout/bottom_chrome_sink.dart';
 import 'package:md3music/core/utils/app_toast.dart';

@@ -1,5 +1,5 @@
 import 'package:dpad/dpad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/build_flags.dart';
 import '../core/services/audio_decoder_capabilities.dart';

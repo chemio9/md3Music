@@ -4,7 +4,7 @@
 /// enabled 透传给 M3EDropdownMenu（只拦交互不改外观），灰显由包装器补上。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' hide RoundedPolygon, CornerRounding;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:m3e_core/m3e_core.dart';
 

@@ -13,10 +13,11 @@ import 'package:flutter/foundation.dart'
         TargetPlatform,
         ValueListenable;
 import 'package:flutter/scheduler.dart' show SchedulerBinding, SchedulerPhase;
-import 'package:flutter_localizations/flutter_localizations.dart';
-// material_ui 自带一份 GlobalMaterialLocalizations（与 flutter_localizations
-// 同名不同库），hide 掉统一用 flutter_localizations 的官方那份。
-import 'package:material_ui/material_ui.dart' hide GlobalMaterialLocalizations;
+// material_ui 自带 GlobalMaterialLocalizations；这里只从 flutter_localizations
+// 取 GlobalWidgetsLocalizations，避免同名冲突。
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';

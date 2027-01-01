@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/modules/player/cover_switch_physics.dart';
 import 'package:md3music/modules/player/widgets/cover_swipe_gesture.dart';

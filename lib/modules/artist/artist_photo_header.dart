@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../player/artist_photo_service.dart';
 import 'artist_photo_banner.dart';

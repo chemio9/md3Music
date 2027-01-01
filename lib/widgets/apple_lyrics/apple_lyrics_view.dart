@@ -2811,7 +2811,7 @@ class _AppleLyricsViewState extends State<AppleLyricsView>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final bool muted = !TickerMode.of(context);
+    final bool muted = !TickerMode.valuesOf(context).enabled;
     if (muted != _tickerModeMuted) {
       _tickerModeMuted = muted;
       _syncEcoDriver();

@@ -1,6 +1,7 @@
-import 'dart:html' as html;
+import 'dart:async';
 
 import 'package:just_audio/just_audio.dart';
+import 'package:web/web.dart' as web;
 
 import 'accompany_mix.dart';
 import 'diagnostic_logger.dart';
@@ -16,10 +17,6 @@ class AudioService {
   final AudioPlayer _player = AudioPlayer();
   int get diagnosticPlayerCount => 1;
   String get diagnosticActiveEngine => 'main';
-  final ConcatenatingAudioSource _playlistSource = ConcatenatingAudioSource(
-    children: [],
-  );
-
   AudioPlayer get player => _player;
 
   Stream<Duration> get positionStream => _player.positionStream;
@@ -186,26 +183,22 @@ class AudioService {
     int startIndex = 0,
     Duration? initialPosition,
   }) async {
-    _playlistSource.clear();
-    if (sources.isNotEmpty) {
-      final List<AudioSource> blobSources = [];
-      for (final source in sources) {
-        try {
-          final originalUrl = source.uri.toString();
-          final blobUrl = await _fetchAudioBlob(originalUrl);
-          blobSources.add(AudioSource.uri(Uri.parse(blobUrl), tag: source.tag));
-        } catch (e) {
-          blobSources.add(source);
-        }
+    final List<AudioSource> blobSources = [];
+    for (final source in sources) {
+      try {
+        final originalUrl = source.uri.toString();
+        final blobUrl = await _fetchAudioBlob(originalUrl);
+        blobSources.add(AudioSource.uri(Uri.parse(blobUrl), tag: source.tag));
+      } catch (e) {
+        blobSources.add(source);
       }
-      _playlistSource.addAll(blobSources);
     }
     final safeStartIndex = startIndex.clamp(
       0,
       sources.isEmpty ? 0 : sources.length - 1,
     );
-    await _player.setAudioSource(
-      _playlistSource,
+    await _player.setAudioSources(
+      blobSources,
       initialIndex: safeStartIndex,
       initialPosition: initialPosition ?? Duration.zero,
     );
@@ -213,7 +206,7 @@ class AudioService {
 
   Future<void> addAudioSource(UriAudioSource source) async {
     final blobUrl = await _fetchAudioBlob(source.uri.toString());
-    await _playlistSource.add(
+    await _player.addAudioSource(
       AudioSource.uri(Uri.parse(blobUrl), tag: source.tag),
     );
   }
@@ -228,13 +221,13 @@ class AudioService {
         blobSources.add(source);
       }
     }
-    await _playlistSource.addAll(blobSources);
+    await _player.addAudioSources(blobSources);
   }
 
   /// 在指定位置插入音频源，不打断当前播放。
   Future<void> insertAudioSourceAt(int index, UriAudioSource source) async {
     final blobUrl = await _fetchAudioBlob(source.uri.toString());
-    await _playlistSource.insert(
+    await _player.insertAudioSource(
       index,
       AudioSource.uri(Uri.parse(blobUrl), tag: source.tag),
     );
@@ -319,14 +312,50 @@ class AudioService {
   Future<String> _fetchAudioBlob(String url) async {
     if (url.isEmpty) return url;
     try {
-      final request = await html.HttpRequest.request(
-        url,
-        method: 'GET',
-        responseType: 'blob',
+      final xhr = web.XMLHttpRequest();
+      final completer = Completer<web.Blob>();
+      xhr.open('GET', url);
+      xhr.responseType = 'blob';
+      xhr.onLoad.first.then(
+        (_) {
+          if (completer.isCompleted) return;
+          try {
+            final status = xhr.status;
+            if ((status >= 200 && status < 300) || status == 0) {
+              final response = xhr.response;
+              if (response == null) {
+                completer.completeError(StateError('Empty audio response'));
+              } else {
+                completer.complete(response as web.Blob);
+              }
+            } else {
+              completer.completeError(StateError('HTTP $status'));
+            }
+          } catch (error, stackTrace) {
+            completer.completeError(error, stackTrace);
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!completer.isCompleted) {
+            completer.completeError(error, stackTrace);
+          }
+        },
       );
-      final blob = request.response as html.Blob;
-      final blobUrl = html.Url.createObjectUrlFromBlob(blob);
-      return blobUrl;
+      xhr.onError.first.then(
+        (_) {
+          if (!completer.isCompleted) {
+            completer.completeError(StateError('Audio request failed'));
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (!completer.isCompleted) {
+            completer.completeError(error, stackTrace);
+          }
+        },
+      );
+      xhr.send();
+      final blob = await completer.future;
+      return web.URL.createObjectURL(blob);
     } catch (e) {
       return url;
     }

@@ -1365,8 +1365,7 @@ void main() {
     expect(node.label, contains('调整新歌速递长宽比'));
     expect(node.label, contains('宽 2×1'));
     // 增大一档：宽 2×1 → 竖 1×2。
-    // ignore: deprecated_member_use
-    tester.binding.pipelineOwner.semanticsOwner!
+    tester.binding.renderViews.first.owner!.semanticsOwner!
         .performAction(node.id, SemanticsAction.increase);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -1376,8 +1375,7 @@ void main() {
     // 再增大一档：竖 1×2 → 大 2×2；再到顶不变。
     final tall = tester.getSemantics(handle);
     expect(tall.label, contains('竖 1×2'));
-    // ignore: deprecated_member_use
-    tester.binding.pipelineOwner.semanticsOwner!
+    tester.binding.renderViews.first.owner!.semanticsOwner!
         .performAction(tall.id, SemanticsAction.increase);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -1387,8 +1385,7 @@ void main() {
     // 缩小一档：大 2×2 → 竖 1×2。
     final next = tester.getSemantics(handle);
     expect(next.label, contains('大 2×2'));
-    // ignore: deprecated_member_use
-    tester.binding.pipelineOwner.semanticsOwner!
+    tester.binding.renderViews.first.owner!.semanticsOwner!
         .performAction(next.id, SemanticsAction.decrease);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 歌单详情页右侧 A-Z 拖动索引条（实时跟手滚动）。
 ///

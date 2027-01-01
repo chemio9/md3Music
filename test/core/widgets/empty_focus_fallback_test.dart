@@ -33,7 +33,7 @@
 // 故意**不加** variant（默认 android），断言的正是「不装」。
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/widgets/empty_focus_fallback.dart';

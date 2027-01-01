@@ -3691,10 +3691,10 @@ class WordRenderer {
             rampColors = <Color>[
               for (final Color c in rampColors)
                 Color.fromRGBO(
-                  liftGlowColorForTest((c.value >> 16) & 0xFF),
-                  liftGlowColorForTest((c.value >> 8) & 0xFF),
-                  liftGlowColorForTest(c.value & 0xFF),
-                  (((c.value >> 24) & 0xFF) / 255.0),
+                  liftGlowColorForTest((c.toARGB32() >> 16) & 0xFF),
+                  liftGlowColorForTest((c.toARGB32() >> 8) & 0xFF),
+                  liftGlowColorForTest(c.toARGB32() & 0xFF),
+                  (((c.toARGB32() >> 24) & 0xFF) / 255.0),
                 ),
             ];
           }
@@ -4214,13 +4214,15 @@ class WordRenderer {
     required List<Color> textRampColors,
   }) {
     // 辉光 RGB 沿用文字那套（文字色 / 双色端点），alpha = 文字 alpha × 强度基准
-    // （用 value 位运算取通道，规避 dart:ui Color 新 API 的废弃告警）
-    Color glowColor(Color c, double glowBase) => Color.fromRGBO(
-      (c.value >> 16) & 0xFF,
-      (c.value >> 8) & 0xFF,
-      c.value & 0xFF,
-      ((c.value >> 24) & 0xFF) / 255 * glowBase.clamp(0.0, 1.0),
-    );
+    Color glowColor(Color c, double glowBase) {
+      final int argb = c.toARGB32();
+      return Color.fromRGBO(
+        (argb >> 16) & 0xFF,
+        (argb >> 8) & 0xFF,
+        argb & 0xFF,
+        ((argb >> 24) & 0xFF) / 255 * glowBase.clamp(0.0, 1.0),
+      );
+    }
 
     final List<Color> baseColors =
         <Color>[for (final c in textRampColors) glowColor(c, glowAlpha.base)];

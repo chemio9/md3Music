@@ -1,5 +1,5 @@
 // test/widgets/artist_photo_header_test.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/modules/artist/artist_photo_banner.dart';
 import 'package:md3music/modules/artist/artist_photo_header.dart';

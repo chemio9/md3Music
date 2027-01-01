@@ -8,7 +8,7 @@
 // 组件本身不带 kTvBuild 门控（与 TvMenuKeyShortcuts 同惯例），
 // 普通 flutter test 即可钉住行为。
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/remote/tv_media_key_shortcuts.dart';

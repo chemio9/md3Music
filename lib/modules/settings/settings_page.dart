@@ -3081,42 +3081,30 @@ class _SettingsPageState extends State<SettingsPage>
   /// 「遥控器」分类体：三态模式选择（仅 TV 构建存在）。
   Widget _buildRemoteControlSection(ColorScheme colorScheme) {
     final provider = context.watch<RemoteControlProvider>();
-    return Column(
-      children: [
-        RadioListTile<String>(
-          title: const Text('自动（TV 设备开启）'),
-          value: 'auto',
-          groupValue: provider.mode,
-          onChanged: (v) {
-            if (v != null) {
-              // ignore: discarded_futures
-              provider.setMode(v);
-            }
-          },
-        ),
-        RadioListTile<String>(
-          title: const Text('始终开启'),
-          value: 'always_on',
-          groupValue: provider.mode,
-          onChanged: (v) {
-            if (v != null) {
-              // ignore: discarded_futures
-              provider.setMode(v);
-            }
-          },
-        ),
-        RadioListTile<String>(
-          title: const Text('始终关闭'),
-          value: 'always_off',
-          groupValue: provider.mode,
-          onChanged: (v) {
-            if (v != null) {
-              // ignore: discarded_futures
-              provider.setMode(v);
-            }
-          },
-        ),
-      ],
+    return RadioGroup<String>(
+      groupValue: provider.mode,
+      onChanged: (v) {
+        if (v != null) {
+          // ignore: discarded_futures
+          provider.setMode(v);
+        }
+      },
+      child: Column(
+        children: const [
+          RadioListTile<String>(
+            title: Text('自动（TV 设备开启）'),
+            value: 'auto',
+          ),
+          RadioListTile<String>(
+            title: Text('始终开启'),
+            value: 'always_on',
+          ),
+          RadioListTile<String>(
+            title: Text('始终关闭'),
+            value: 'always_off',
+          ),
+        ],
+      ),
     );
   }
 
@@ -7755,29 +7743,34 @@ ListenableBuilder(
     final subtitle = unavailable
         ? '不可用：缺少分离模型或非 Android'
         : source.description;
-    return RadioListTile<AccompanySource>(
-      // search-item: 在线伴奏 | 伴奏来源 在线 酷狗匹配 另一条轨 原唱
-      // search-item: 端侧分离 | 伴奏来源 端侧 分离 人声 本机 离线 实时 tflite 模型
-      title: Text(source.label),
-      subtitle: Text(subtitle),
-      value: source,
+    return RadioGroup<AccompanySource>(
       groupValue: _accompanySource,
-      onChanged: unavailable
-          ? null
-          : (v) async {
-              if (v == null) return;
-              AppHaptics.lightImpact(HapticCategory.control);
-              setState(() => _accompanySource = v);
-              final player = context.read<PlayerProvider>();
-              await _settingsRepository.setAccompanySource(v);
-              // 切换来源时当前会话必然失效（两条途径的播放结构不同），
-              // 先退出再按需重开，避免留下「在线轨还在响但来源已切到端侧」的错位状态。
-              final wasActive = player.accompanyActive;
-              await player.stopAccompany();
-              if (wasActive && mounted) {
-                await player.toggleAccompany();
-              }
-            },
+      onChanged: (v) async {
+        if (v == null) return;
+        if (v == AccompanySource.onDevice &&
+            !StemSeparationService.instance.available) {
+          return;
+        }
+        AppHaptics.lightImpact(HapticCategory.control);
+        setState(() => _accompanySource = v);
+        final player = context.read<PlayerProvider>();
+        await _settingsRepository.setAccompanySource(v);
+        // 切换来源时当前会话必然失效（两条途径的播放结构不同），
+        // 先退出再按需重开，避免留下「在线轨还在响但来源已切到端侧」的错位状态。
+        final wasActive = player.accompanyActive;
+        await player.stopAccompany();
+        if (wasActive && mounted) {
+          await player.toggleAccompany();
+        }
+      },
+      child: RadioListTile<AccompanySource>(
+        // search-item: 在线伴奏 | 伴奏来源 在线 酷狗匹配 另一条轨 原唱
+        // search-item: 端侧分离 | 伴奏来源 端侧 分离 人声 本机 离线 实时 tflite 模型
+        title: Text(source.label),
+        subtitle: Text(subtitle),
+        value: source,
+        enabled: !unavailable,
+      ),
     );
   }
 

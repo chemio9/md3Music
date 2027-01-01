@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// ShengChao ParallaxCoverView.swift:118-121 同款自适应强度：
 /// 目标 std 0.18（层次丰富），平缓封面放大 0.6~2.5 倍；std=0 异常兜底 1.0。

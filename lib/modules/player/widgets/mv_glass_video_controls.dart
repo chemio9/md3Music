@@ -8,7 +8,7 @@ import 'package:chewie/chewie.dart';
 // 内部结构 —— 届时与页面侧一起改为「自建计时器」方案。
 // ignore: implementation_imports
 import 'package:chewie/src/notifiers/player_notifier.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' hide RoundedPolygon, CornerRounding;
 import 'package:flutter/scheduler.dart';
 import 'package:m3e_core/m3e_core.dart';
 import 'package:provider/provider.dart';

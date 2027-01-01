@@ -6,7 +6,7 @@
 // 2) 右轨：t=0.2 不可见（右轨 0.30 才起步），t=1 全高 15 单位、圆角 ≤ 半宽；
 // 3) roundedPolygonPath：角点圆化、重合角点不崩、路径闭合；
 // 4) Widget：isPlaying 初始值即静止帧；翻转后向目标值动画（Task 2 补齐）。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:md3music/modules/player/widgets/play_pause_morph_icon.dart';

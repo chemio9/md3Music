@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/layout/responsive_layout.dart';
 import 'package:md3music/widgets/settings_preview/shell_layout_preview.dart';

@@ -6,7 +6,7 @@
 //      会让读屏念「可调」却调不动，比不加更糟；
 //   2. 增减回调走调用方给的同一个 onChanged/onChangeEnd，不出现第二套写入口；
 //   3. 禁用态不挂动作，避免读屏给出「可操作」的错误暗示。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/core/a11y/semantic_slider.dart';
@@ -67,7 +67,7 @@ void main() {
       );
 
       final node = tester.getSemantics(find.byType(SemanticSlider));
-      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+      tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
         node.id,
         SemanticsAction.increase,
       );
@@ -76,7 +76,7 @@ void main() {
       expect(changed.single, closeTo(0.55, 1e-9));
       expect(ended.single, closeTo(0.55, 1e-9), reason: '增减也要落盘，否则松手前设置没写下去');
 
-      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+      tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
         node.id,
         SemanticsAction.decrease,
       );
@@ -132,7 +132,7 @@ void main() {
       final node = tester.getSemantics(find.byType(SemanticSlider));
       expect(node, isSemantics(increasedValue: '3', decreasedValue: '1'));
 
-      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+      tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
         node.id,
         SemanticsAction.increase,
       );
@@ -190,7 +190,7 @@ void main() {
       );
 
       final node = tester.getSemantics(find.byType(SemanticSlider));
-      tester.binding.pipelineOwner.semanticsOwner!.performAction(
+      tester.binding.renderViews.first.owner!.semanticsOwner!.performAction(
         node.id,
         SemanticsAction.increase,
       );

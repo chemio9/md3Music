@@ -6,7 +6,7 @@
 // 读屏要一口气念几十秒，且无法逐日浏览。
 //
 // 这两个都是「技术上没崩溃、用户实际不可用」的典型，必须用语义断言钉住。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +21,10 @@ void main() {
       });
     }
 
-    walk(tester.binding.pipelineOwner.semanticsOwner!.rootSemanticsNode!);
+    walk(
+      tester.binding.renderViews.first.owner!.semanticsOwner!
+          .rootSemanticsNode!,
+    );
     return out;
   }
 

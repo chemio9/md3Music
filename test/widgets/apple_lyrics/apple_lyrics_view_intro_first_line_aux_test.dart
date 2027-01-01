@@ -15,7 +15,7 @@
 /// B. 高斯模糊偏好不得改变歌词几何（「打开模糊就正常」的对照口径）。
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/widgets/apple_lyrics/apple_lyrics_view.dart';
 import 'package:md3music/widgets/apple_lyrics/layout/lyric_preferences.dart';

@@ -1176,8 +1176,11 @@ class DiscoverSectionsSliverState extends State<DiscoverSectionsSliver>
   void _announce(String message) {
     try {
       // 语义播报：拖动/取消/隐藏后的状态变化，TalkBack 可听。
-      // ignore: deprecated_member_use
-      SemanticsService.announce(message, Directionality.of(context));
+      SemanticsService.sendAnnouncement(
+        View.of(context),
+        message,
+        Directionality.of(context),
+      );
     } catch (_) {
       // 测试环境或平台不支持播报时忽略。
     }

@@ -558,13 +558,11 @@ class AudioService {
   /// 当前承担"当前歌曲"的播放器，对外 stream / position / duration 的来源。
   late AudioPlayer _activePlayer;
 
-  /// 当前活动播放器的队列源。每次 [setPlaylist] 新建一个实例：
-  /// 一个 ConcatenatingAudioSource 不能同时 attach 到两个播放器上。
-  ConcatenatingAudioSource? _activeSource;
-
   /// 多源队列模式（setPlaylist）；单曲 setUrl 模式下为 false。
   /// 无缝衔接只在单曲模式追加下一首，不接管多源队列。
-  bool get usesMultiSourcePlaylist => _activeSource != null;
+  bool _usesMultiSourcePlaylist = false;
+
+  bool get usesMultiSourcePlaylist => _usesMultiSourcePlaylist;
 
   /// 用户设置的音量（0..1）。淡化斜坡以它为上限。
   double _userVolume = 1.0;
@@ -2258,8 +2256,8 @@ class AudioService {
     dynamic tag,
   }) async {
     abortCrossfade();
-    // 单曲模式不走 ConcatenatingAudioSource；下次 setPlaylist 会重新设置。
-    _activeSource = null;
+    // 单曲模式不走多源队列；下次 setPlaylist 会重新设置。
+    _usesMultiSourcePlaylist = false;
     // 音量均衡响度：歌曲未带响度时，回退查「url → 响度」缓存（KugouPlayUrl 解析时记录）
     if (loudnessLufs == null) {
       final cached = loudnessForUrl(url);
@@ -2309,32 +2307,29 @@ class AudioService {
     Duration? initialPosition,
   }) async {
     abortCrossfade();
-    // 每次新建实例：一个 ConcatenatingAudioSource 不能同时 attach 到两个
-    // 播放器上，而活动播放器会在交叉淡化时互换。
-    final playlistSource = ConcatenatingAudioSource(children: []);
-    if (sources.isNotEmpty) {
-      playlistSource.addAll(sources);
-    }
-    _activeSource = playlistSource;
-    await _activePlayer.setAudioSource(
-      playlistSource,
+    _usesMultiSourcePlaylist = true;
+    await _activePlayer.setAudioSources(
+      sources,
       initialIndex: startIndex,
       initialPosition: initialPosition ?? Duration.zero,
     );
   }
 
   Future<void> addAudioSource(UriAudioSource source) async {
-    await _activeSource?.add(source);
+    if (!_usesMultiSourcePlaylist) return;
+    await _activePlayer.addAudioSource(source);
   }
 
   Future<void> addAllAudioSources(List<UriAudioSource> sources) async {
-    await _activeSource?.addAll(sources);
+    if (!_usesMultiSourcePlaylist) return;
+    await _activePlayer.addAudioSources(sources);
   }
 
   /// 在指定位置插入音频源，不打断当前播放。
   /// 用于"下一首播放"等需要在队列中间插入的场景。
   Future<void> insertAudioSourceAt(int index, UriAudioSource source) async {
-    await _activeSource?.insert(index, source);
+    if (!_usesMultiSourcePlaylist) return;
+    await _activePlayer.insertAudioSource(index, source);
   }
 
   /// 串行化原生无缝队列的修改，避免清尾与追加重叠时按过期索引移除。

@@ -8,7 +8,7 @@
 // 4. `preferredSize` 必须**转发**内层顶栏，不能自己相加 `kToolbarHeight` /
 //    `bottom` 高度（算错就是首屏内容整体位移）。
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:md3music/widgets/glass/glass_chrome.dart';
 import 'package:md3music/widgets/glass/glass_top_mask.dart';

@@ -1,5 +1,5 @@
 // 「下一首播放」封面跳水动画：弧线数学 / 全局控制器生命周期。
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:md3music/widgets/play_next_flight.dart';
