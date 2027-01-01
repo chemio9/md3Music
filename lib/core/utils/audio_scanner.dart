@@ -20,18 +20,47 @@ const List<String> defaultScanDirs = [
 /// 就永远是空的「本地音乐」。这里按用户主目录拼出候选路径。
 List<String> get defaultScanDirsForPlatform {
   if (Platform.isWindows) {
-    final home = Platform.environment['USERPROFILE'] ?? '';
-    if (home.isEmpty) return const [];
-    final sep = Platform.pathSeparator;
-    final dirs = <String>[
-      '$home${sep}Music',
-      '$home${sep}Downloads',
-      '$home${sep}Desktop',
-    ];
-    // 去掉重复项（如用户主目录本身就是 Music 时）
-    return dirs.toSet().toList();
+    return windowsDefaultScanDirs(Platform.environment);
+  }
+  if (Platform.isLinux) {
+    return linuxXdgScanDirs(Platform.environment);
   }
   return defaultScanDirs;
+}
+
+/// Windows 默认目录（纯函数，便于在任意宿主平台测试）。
+List<String> windowsDefaultScanDirs(Map<String, String> environment) {
+  final home = environment['USERPROFILE'] ?? '';
+  if (home.isEmpty) return const [];
+  final sep = Platform.pathSeparator;
+  final dirs = <String>[
+    '$home${sep}Music',
+    '$home${sep}Downloads',
+    '$home${sep}Desktop',
+  ];
+  // 去掉重复项（如用户主目录本身就是 Music 时）
+  return dirs.toSet().toList();
+}
+
+/// Linux XDG 默认目录：优先尊重 `XDG_MUSIC_DIR` / `XDG_DOWNLOAD_DIR`，
+/// 未设置时回退到 `$HOME/Music` 与 `$HOME/Downloads`。
+List<String> linuxXdgScanDirs(Map<String, String> environment) {
+  final music = environment['XDG_MUSIC_DIR']?.trim();
+  final downloads = environment['XDG_DOWNLOAD_DIR']?.trim();
+  if ((music != null && music.isNotEmpty) ||
+      (downloads != null && downloads.isNotEmpty)) {
+    return <String>{
+      if (music != null && music.isNotEmpty) music,
+      if (downloads != null && downloads.isNotEmpty) downloads,
+    }.toList();
+  }
+  final home = environment['HOME']?.trim() ?? '';
+  if (home.isEmpty) return const [];
+  final sep = Platform.pathSeparator;
+  return <String>{
+    '$home${sep}Music',
+    '$home${sep}Downloads',
+  }.toList();
 }
 
 /// 支持的音频文件扩展名（用于过滤目录扫描结果）。

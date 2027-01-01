@@ -16,6 +16,7 @@ dependencies:
   # just_audio 0.10.6 本地 fork：注入可拦截 AudioSink 的 RenderersFactory（USB 独占输出）
   just_audio:
     path: third_party/just_audio
+  just_audio_platform_interface: ^4.6.0
   audio_session: ^0.1.18
   http: ^1.2.1
   # TV 构建焦点遍历引擎（fluttercandies/dpad），仅 --dart-define=MD3_TV=true 时生效，正常构建树摇剔除
@@ -91,6 +92,17 @@ dependencies:
   image_picker: ^1.1.2
   # Windows 原生文件/目录选择（背景图、字体与本地音乐目录）
   file_selector: ^1.1.0
+  # Linux 桌面音视频后端（media_kit / mpv，经 PipeWire 或 PulseAudio 输出）。
+  # 仅 Linux 初始化（见 lib/main.dart），Android 与 Windows 不切换实现。
+  just_audio_media_kit: ^2.1.0
+  media_kit: ^1.2.6
+  media_kit_libs_linux: ^1.2.1
+  video_player_media_kit: ^2.0.0
+  # Linux MPRIS（媒体键 / 系统媒体控制中心）；Windows 仍走原生 SMTC。
+  flutter_media_session: ^3.3.2
+  # Linux 窗口控制（最大化 / 全屏 / 关闭到托盘 / 窗口状态）与系统托盘。
+  window_manager: ^0.6.0
+  tray_manager: ^0.8.3
   # 诊断日志导出：系统分享面板（Android ACTION_SEND / Windows 系统分享），自带 FileProvider
   share_plus: ^13.3.0
   # 诊断日志导出：纯 Dart zip 打包（无原生代码，跨平台）

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' show BuildContext, MediaQuery;
 
 import '../fx/waves/distortion_wave_style.dart';
+import '../platform_capabilities.dart' show isLinuxDesktop;
+import 'linux_desktop_window_service.dart';
 
 /// Windows 桌面「无边框窗口全屏」的 Dart 侧门面。
 ///
@@ -30,12 +32,24 @@ class WindowsFullscreen {
 
   static const MethodChannel _channel = MethodChannel('md3music/window_tray');
 
-  /// 当前是否桌面 Windows（唯一支持本能力的平台）。
+  /// 当前是否支持桌面全屏。
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.windows ||
+          defaultTargetPlatform == TargetPlatform.linux);
 
   /// 原生全屏状态的 Dart 镜像（标题栏据此把「最大化」换成「退出全屏」）。
   static final ValueNotifier<bool> active = ValueNotifier<bool>(false);
+
+  static bool _linuxNotifierAttached = false;
+
+  static void _attachLinuxNotifier() {
+    if (_linuxNotifierAttached) return;
+    _linuxNotifierAttached = true;
+    LinuxDesktopWindowService.instance.fullscreen.addListener(() {
+      active.value = LinuxDesktopWindowService.instance.fullscreen.value;
+    });
+  }
 
   /// Zen 进入前的全屏状态；null = 当前没有由 Zen 持有的全屏。
   static bool? _zenSnapshot;
@@ -71,6 +85,14 @@ class WindowsFullscreen {
   /// 直接设置窗口全屏（F11 / 标题栏用）。
   static Future<void> setActive(bool value) async {
     if (!supported) return;
+    if (isLinuxDesktop) {
+      _attachLinuxNotifier();
+      final result = await LinuxDesktopWindowService.instance.setFullscreen(
+        value,
+      );
+      if (result != null) active.value = result;
+      return;
+    }
     try {
       final result = await _channel.invokeMethod<bool>('setFullscreen', {
         'value': value,
@@ -86,6 +108,13 @@ class WindowsFullscreen {
   /// 切换窗口全屏。
   static Future<void> toggle() async {
     if (!supported) return;
+    if (isLinuxDesktop) {
+      _attachLinuxNotifier();
+      final result = await LinuxDesktopWindowService.instance
+          .toggleFullscreen();
+      if (result != null) active.value = result;
+      return;
+    }
     try {
       final result = await _channel.invokeMethod<bool>('toggleFullscreen');
       if (result != null) active.value = result;
@@ -99,6 +128,12 @@ class WindowsFullscreen {
   /// 用原生真实状态校正镜像（启动、以及外部改变窗口后）。
   static Future<void> sync() async {
     if (!supported) return;
+    if (isLinuxDesktop) {
+      _attachLinuxNotifier();
+      final result = await LinuxDesktopWindowService.instance.syncFullscreen();
+      if (result != null) active.value = result;
+      return;
+    }
     try {
       final result = await _channel.invokeMethod<bool>('isFullscreen');
       if (result != null) active.value = result;

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/platform_capabilities.dart';
 import '../../core/services/system_notification_service.dart';
 import 'mcp_confirmation.dart';
 import 'mcp_http_server.dart';
@@ -69,7 +70,7 @@ class McpService extends ChangeNotifier {
 
   /// Windows 重置后关闭旧服务并读取默认配置，不能只清除磁盘值。
   Future<void> reloadWindowsSettings() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     await settingsReady;
     await stop();
     final settings = await _store.load();

@@ -53,6 +53,8 @@ import 'core/services/car_with_service.dart';
 import 'core/services/diagnostic_logger.dart';
 import 'core/services/external_media_intent_service.dart';
 import 'core/services/fm_widget_sync.dart';
+import 'core/services/linux_app_lifecycle.dart';
+import 'core/services/linux_desktop_window_service.dart';
 import 'core/services/lock_screen_action_service.dart';
 import 'core/services/login_expiry_monitor.dart';
 import 'core/services/lyricon_provider_service.dart';
@@ -1094,8 +1096,8 @@ class _AppViewState extends State<_AppView> {
                               // Windows 端全局提示（showToast 的 SnackBar 形态）：与其它
                               // 顶层浮层同处 App 级坐标空间（宿主内部自行下移 32dp 躲开
                               // 标题栏），与路由无关——页面切换 / pop 后提示照常显示。
-                              // 仅 Windows 挂载，Android / TV / Web 的通知路径不经过这里。
-                              if (Platform.isWindows) const DesktopSnackHost(),
+                              // 仅桌面端挂载，Android / TV / Web 的通知路径不经过这里。
+                              if (isDesktopPlatform) const DesktopSnackHost(),
                               DlnaCastingOverlay(),
                               // 底栏形态交叉过渡浮层（一级常驻条 ↔ 二级悬浮胶囊）：挂在
                               // Navigator 之上、`PlayerDragOverlay` **之前** —— 形变层 /
@@ -2436,6 +2438,11 @@ class _MainLayoutState extends State<_MainLayout>
     });
     // 监听应用生命周期：detached（进程被系统销毁前的最后窗口）时尝试关停本地 API 服务器
     WidgetsBinding.instance.addObserver(this);
+    if (isLinuxDesktop) {
+      unawaited(
+        LinuxDesktopWindowService.instance.initialize(onQuit: _exitApp),
+      );
+    }
     // 监听 shortcut 入口的 tab 切换请求（来自 main.dart 的 handleShortcut）
     shortcutTabRequest.addListener(_handleShortcutTabRequest);
     // 监听外部音频打开请求（文件管理器「用其他应用打开」）
@@ -4459,6 +4466,17 @@ class _MainLayoutState extends State<_MainLayout>
         );
         // 播放落盘（stopForAppExit）与本地服务停止都已完成，硬退安全；
         // 不能退回 SystemNavigator.pop（见上），否则窗口藏进托盘进程常驻。
+        exit(0);
+      }
+    } else if (isLinuxDesktop) {
+      // Linux：MPRIS 停用 + media_kit 播放器释放后结束进程；GTK runner
+      // 没有 Android 的 exitApp 任务通道，不能落到 SystemNavigator.pop。
+      try {
+        await finishLinuxAppExit();
+      } catch (error, stack) {
+        DiagnosticLogger.instance.e(
+          '退出 App：Linux 收尾失败，直接结束进程 $error\n$stack',
+        );
         exit(0);
       }
     } else {

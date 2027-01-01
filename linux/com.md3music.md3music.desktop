@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MD3Music
+Name[zh_CN]=MD3Music
+Comment=Material Design 3 音乐播放器
+Exec=md3music %U
+Icon=com.md3music.md3music
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+MimeType=audio/aac;audio/flac;audio/mpeg;audio/mp4;audio/ogg;audio/opus;audio/wav;audio/x-flac;audio/x-m4a;audio/x-wav;
+StartupNotify=true
+StartupWMClass=com.md3music.md3music
+SingleMainWindow=true

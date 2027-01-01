@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/device_provider.dart';
 
+import '../platform_capabilities.dart';
 import '../theme/app_dimens.dart';
 import 'responsive_layout.dart';
 
@@ -159,9 +160,9 @@ const Set<String> kTwoPaneTabs = {
 
 const Set<String> kConstrainedTabs = {'user', 'audiobook'};
 
-/// 手机（含横屏）保持原布局；Windows 和 Pad 才启用大屏自适应。
+/// 手机（含横屏）保持原布局；桌面端和 Pad 才启用大屏自适应。
 bool usesLargeScreenContentLayout(BuildContext context) {
-  if (Theme.of(context).platform == TargetPlatform.windows) return true;
+  if (isDesktopPlatform) return true;
   return switch (context.watch<DeviceProvider?>()?.deviceType) {
     DeviceType.phone => false,
     DeviceType.pad => true,

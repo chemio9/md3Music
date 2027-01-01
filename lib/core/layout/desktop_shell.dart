@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +8,7 @@ import '../../providers/tab_config_provider.dart';
 import '../../providers/theme_provider.dart';
 import '../../widgets/resizable_splitter.dart';
 import '../navigation/back_target_registry.dart';
+import '../platform_capabilities.dart';
 import '../utils/app_text_context_menu.dart';
 import 'adaptive_navigator.dart';
 import 'page_layout.dart';
@@ -122,8 +121,8 @@ class DesktopShellState extends State<DesktopShell> {
   void initState() {
     super.initState();
     _markVisited();
-    if (Platform.isWindows) {
-      SettingsRepository.windowsSettingsResetRevision.addListener(
+    if (isDesktopPlatform) {
+      SettingsRepository.desktopSettingsResetRevision.addListener(
         _onWindowsSettingsReset,
       );
     }
@@ -132,8 +131,8 @@ class DesktopShellState extends State<DesktopShell> {
 
   @override
   void dispose() {
-    if (Platform.isWindows) {
-      SettingsRepository.windowsSettingsResetRevision.removeListener(
+    if (isDesktopPlatform) {
+      SettingsRepository.desktopSettingsResetRevision.removeListener(
         _onWindowsSettingsReset,
       );
     }

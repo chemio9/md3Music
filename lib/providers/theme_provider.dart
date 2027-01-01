@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/build_flags.dart';
 import '../core/layout/ui_density.dart';
+import '../core/platform_capabilities.dart';
 import '../core/services/custom_font_loader.dart';
 import '../core/theme/app_theme.dart';
 import '../core/services/windows_default_font.dart';
@@ -255,8 +256,8 @@ class ThemeProvider extends ChangeNotifier {
     if (initialThemeMode != null) {
       _themeMode = initialThemeMode;
     }
-    // Windows 保活页面必须等全部主题偏好加载完成，不能只等播放页样式。
-    if (Platform.isWindows) {
+    // 桌面端保活页面必须等全部主题偏好加载完成，不能只等播放页样式。
+    if (isDesktopPlatform) {
       windowsSettingsReady = _loadWindowsSettings();
       amStylePlayerReady = windowsSettingsReady;
       backgroundSettingsReady = windowsSettingsReady;
@@ -310,9 +311,9 @@ class ThemeProvider extends ChangeNotifier {
     ]);
   }
 
-  /// Windows 还原偏好后刷新已挂载的主题，而不是保留旧内存值。
+  /// 桌面端还原偏好后刷新已挂载的主题，而不是保留旧内存值。
   Future<void> reloadWindowsSettings() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     await windowsSettingsReady;
     _themeMode = ThemeMode.system;
     _manualSeedColor = defaultManualSeedColor;

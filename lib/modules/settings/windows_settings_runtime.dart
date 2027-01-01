@@ -1,9 +1,8 @@
-import 'dart:io' show Platform;
-
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/layout/responsive_layout.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/services/desktop_lyric_service.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../providers/car_mode_provider.dart';
@@ -57,7 +56,7 @@ class WindowsSettingsRuntime {
   final LibraryProvider? library;
 
   Future<void> reset() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     // 启动读取/迁移必须先完成，否则它们可能在清空后重新写回旧配置。
     await Future.wait<void>([
       theme.windowsSettingsReady,
@@ -154,6 +153,6 @@ class WindowsSettingsRuntime {
     kCoverFlowSource.value = CoverFlowSource.tryParse(
       await repo.getCoverFlowSourceRaw(),
     );
-    SettingsRepository.windowsLiveSettingsRevision.value++;
+    SettingsRepository.desktopLiveSettingsRevision.value++;
   }
 }

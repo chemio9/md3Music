@@ -374,7 +374,7 @@ class _SettingsPageState extends State<SettingsPage>
   bool _holdsCarModePanelSuppression = false;
   bool _windowsSettingsActive = true;
   int _windowsSettingsLoadVersion = 0;
-  bool _windowsSettingsLoading = Platform.isWindows;
+  bool _windowsSettingsLoading = isDesktopPlatform;
   bool _windowsSettingsReadFailed = false;
   final SettingsRepository _settingsRepository = SettingsRepository();
   String _wifiQuality = '128';
@@ -763,7 +763,7 @@ class _SettingsPageState extends State<SettingsPage>
     // Windows 桌面标签页由 IndexedStack 保活，切走时不会 dispose。
     // TickerMode 与标签页激活状态同步，隐藏设置页时释放抑制，回来时再恢复；
     // Android 保持原有「只在页面 dispose 时释放」行为。
-    if (Platform.isWindows) {
+    if (isDesktopPlatform) {
       final active = TickerMode.valuesOf(context).enabled;
       _setCarModePanelSuppressed(active);
       if (active && !_windowsSettingsActive) _loadSettings();
@@ -1042,7 +1042,7 @@ class _SettingsPageState extends State<SettingsPage>
   }
 
   Future<void> _loadSettings() async {
-    if (!Platform.isWindows) return _readSettingsSnapshot(0);
+    if (!isDesktopPlatform) return _readSettingsSnapshot(0);
     if (!mounted) return;
     final loadVersion = ++_windowsSettingsLoadVersion;
     setState(() {
@@ -1065,7 +1065,7 @@ class _SettingsPageState extends State<SettingsPage>
 
   Future<void> _readSettingsSnapshot(int loadVersion) async {
     final themeProvider = context.read<ThemeProvider>();
-    await (Platform.isWindows
+    await (isDesktopPlatform
         ? themeProvider.windowsSettingsReady
         : themeProvider.amStylePlayerReady);
     if (!mounted) return;
@@ -1253,7 +1253,7 @@ class _SettingsPageState extends State<SettingsPage>
     final viperTapeQualityEnabled = await _settingsRepository
         .getViperTapeQualityEnabled();
 
-    if (Platform.isWindows &&
+    if (isDesktopPlatform &&
         (!mounted || loadVersion != _windowsSettingsLoadVersion)) {
       return;
     }
@@ -1566,7 +1566,7 @@ class _SettingsPageState extends State<SettingsPage>
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.isWindows) {
+    if (isDesktopPlatform) {
       _syncWindowsThemeSettings(context.watch<ThemeProvider>());
     }
     final colorScheme = Theme.of(context).colorScheme;
@@ -1726,9 +1726,9 @@ class _SettingsPageState extends State<SettingsPage>
       //
       // 大屏由 ContentWidth 按局部面板宽度自适应留白；手机（含横屏）沿用原限宽。
       body: bodyOverride ??
-          (Platform.isWindows && _windowsSettingsLoading
+          (isDesktopPlatform && _windowsSettingsLoading
               ? const Center(child: M3ELoadingIndicator())
-              : Platform.isWindows && _windowsSettingsReadFailed
+              : isDesktopPlatform && _windowsSettingsReadFailed
               ? Center(
                   child: TextButton(
                     onPressed: _loadSettings,
@@ -2338,7 +2338,7 @@ class _SettingsPageState extends State<SettingsPage>
       icon: Icons.lyrics_outlined,
       group: SettingsGroup.interface,
       subpages: [
-        if (!kTvBuild && !Platform.isWindows) ...[
+        if (!kTvBuild && !isDesktopPlatform) ...[
           // search-sub: 歌词推送 推送 协议 Lyricon SuperLyric LyricInfo ColorOS 翻译 罗马音
           SettingsSubpage(
             title: '歌词推送',
@@ -2824,10 +2824,10 @@ class _SettingsPageState extends State<SettingsPage>
     )) {
       return false;
     }
-    if (!windowsHiddenDeadEntryAllowed(e, isWindows: Platform.isWindows)) {
+    if (!windowsHiddenDeadEntryAllowed(e, isWindows: isDesktopPlatform)) {
       return false;
     }
-    if (Platform.isWindows && e.label == '歌词推送') return false;
+    if (isDesktopPlatform && e.label == '歌词推送') return false;
     return true;
   }
 
@@ -3282,7 +3282,7 @@ class _SettingsPageState extends State<SettingsPage>
         const DesktopLyricSettingsPanel(),
         // 蓝牙歌词 / 压缩封面 / 锁屏歌词依赖 Android 媒体通知与悬浮窗权限，
         // Windows 端原先是置灰占位，按用户要求与「桌面歌词」保留项分开整组隐藏。
-        if (!Platform.isWindows) ...[
+        if (isAndroidPlatform) ...[
           _buildGroupLabel('蓝牙设备歌词', colorScheme),
           // search: 蓝牙
           AppSwitchTile(
@@ -5033,7 +5033,7 @@ ListenableBuilder(
         // 「缩到状态栏」= 隐藏窗口到托盘、进程常驻（升级前行为，默认）；
         // 「直接退出」= 点关闭按钮即走托盘菜单「退出」同一握手（停播放落盘 →
         // 停本地服务 → 进程退出）。切换即时生效，无需重启。
-        if (Platform.isWindows) ...[
+        if (supportsDesktopWindowControls) ...[
           _buildGroupLabel('窗口关闭行为', colorScheme),
           // search-item: 缩到状态栏 | 窗口关闭行为 关闭按钮 缩到托盘 状态栏 最小化 后台常驻
           // search-item: 直接退出 | 窗口关闭行为 关闭按钮 直接退出 退出应用 关闭应用
@@ -6983,7 +6983,7 @@ ListenableBuilder(
           },
         ),
         // 32bit 输出仅 Android AudioTrack 通路实现，Windows 不再显示置灰占位
-        if (!Platform.isWindows)
+        if (supports32BitOutput)
           // search: 32bit 无损 高解析 音质 float
           AppSwitchTile(
             title: const Text('32bit 播放支持'),
@@ -7809,7 +7809,7 @@ ListenableBuilder(
             kLandscapeImmersiveEnabled = value;
           },
         ),
-        if (!Platform.isWindows)
+        if (supportsKeepScreenOn)
           // search: 屏幕常亮 常亮 息屏
           AppSwitchTile(
             title: const Text('播放时保持屏幕常亮'),
@@ -7824,7 +7824,7 @@ ListenableBuilder(
           ),
         _buildGroupLabel('视频与弹幕', colorScheme),
         // MV 画中画：按 Home 自动进入（手动按钮始终可用）；Windows 无该原生能力不显示
-        if (!Platform.isWindows)
+        if (supportsPictureInPicture)
           FutureBuilder<bool>(
             future: SettingsRepository().getAutoPipEnabled(),
             builder: (context, snapshot) {
@@ -8790,7 +8790,7 @@ ListenableBuilder(
     );
     if (confirmed != true || !mounted) return;
     setState(() => _isResettingSettings = true);
-    final windowsRuntime = Platform.isWindows
+    final windowsRuntime = isDesktopPlatform
         ? WindowsSettingsRuntime.capture(context)
         : null;
     try {

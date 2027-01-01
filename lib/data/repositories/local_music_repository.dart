@@ -8,6 +8,7 @@ import '../models/album.dart';
 import '../models/artist.dart';
 import '../models/music_folder.dart';
 import '../models/song.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/services/media_store_service.dart';
 import '../../core/services/folder_picker_service.dart';
 import '../../core/services/remote/remote_storage_config.dart';
@@ -481,9 +482,9 @@ class LocalMusicRepository {
     final seenStorageKeys = <String>{};
 
     // MediaStore 是 Android 专属能力（依赖 android/app 的 MediaStore 桥）。
-    // Windows 上调用只会拿到 MissingPluginException 白跑一趟并打一条
-    // 误导性日志，直接跳过，扫描全部走文件系统源。
-    if (!scanOnlySelectedFolders && !Platform.isWindows) {
+    // 桌面端调用只会拿到 MissingPluginException 白跑一趟并打一条误导性日志，
+    // 直接跳过，扫描全部走文件系统源。
+    if (!scanOnlySelectedFolders && isAndroidPlatform) {
       await _collectFromMediaStore(songs, seenPaths, seenStorageKeys, excluded);
     }
 

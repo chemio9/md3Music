@@ -199,8 +199,6 @@ class WindowsCaptionButtonRow extends StatefulWidget {
 
 class _WindowsCaptionButtonRowState extends State<WindowsCaptionButtonRow>
     with WidgetsBindingObserver {
-  static const MethodChannel _channel = MethodChannel('md3music/window_tray');
-
   /// 行登记 id 的进程内序号：每行实例拿到唯一值，转场并存互不干扰。
   static int _nextRowSerial = 0;
 
@@ -371,32 +369,17 @@ class _WindowsCaptionButtonRowState extends State<WindowsCaptionButtonRow>
   }
 
   Future<void> _refreshMaximized() async {
-    try {
-      final value = await _channel.invokeMethod<bool>('isMaximized');
-      if (mounted && value != null) setState(() => _maximized = value);
-    } on MissingPluginException {
-      // Widget 测试没有原生 runner；实际运行须使用同一构建中的 Dart 与 runner。
-    } on PlatformException catch (error) {
-      debugPrint('Windows window control isMaximized failed: $error');
-    }
+    final value = await WindowsWindowControls.isMaximized();
+    if (mounted && value != null) setState(() => _maximized = value);
   }
 
-  Future<void> _invoke(String method) async {
-    try {
-      final value = await _channel.invokeMethod<bool>(method);
-      // 原生 toggleMaximize 返回操作后的 IsZoomed，可直接回填按钮形态。
-      if (mounted && value != null && method == 'toggleMaximize') {
-        setState(() => _maximized = value);
-      }
-    } on MissingPluginException {
-      // 同上：无原生实现时静默降级。
-    } on PlatformException catch (error) {
-      debugPrint('Windows window control $method failed: $error');
-    }
+  Future<void> _toggleMaximize() async {
+    final value = await WindowsWindowControls.toggleMaximize();
+    if (mounted && value != null) setState(() => _maximized = value);
   }
 
   Widget _button(String suffix, String label, WindowsCaptionGlyph glyph,
-      String method,
+      VoidCallback onPressed,
       {ValueListenable<WindowsCaptionPointerState>? nativePointer}) {
     return WindowsCaptionButton(
       key: ValueKey('${widget.keyPrefix}_$suffix'),
@@ -406,7 +389,7 @@ class _WindowsCaptionButtonRowState extends State<WindowsCaptionButtonRow>
       foreground: widget.foreground,
       closeHoverColor: widget.closeHoverColor,
       nativePointer: nativePointer,
-      onPressed: () => _invoke(method),
+      onPressed: onPressed,
     );
   }
 
@@ -420,19 +403,29 @@ class _WindowsCaptionButtonRowState extends State<WindowsCaptionButtonRow>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _button('minimize', '最小化', WindowsCaptionGlyph.minimize, 'minimize'),
+        _button(
+          'minimize',
+          '最小化',
+          WindowsCaptionGlyph.minimize,
+          () => unawaited(WindowsWindowControls.minimize()),
+        ),
         _button(
           'toggleMaximize',
           _fullscreen ? '退出全屏' : (_maximized ? '还原' : '最大化'),
           _maximized || _fullscreen
               ? WindowsCaptionGlyph.restore
               : WindowsCaptionGlyph.maximize,
-          'toggleMaximize',
+          () => unawaited(_toggleMaximize()),
           nativePointer: takenOver
               ? WindowsWindowControls.maxButtonPointer
               : null,
         ),
-        _button('closeWindow', '关闭', WindowsCaptionGlyph.close, 'closeWindow'),
+        _button(
+          'closeWindow',
+          '关闭',
+          WindowsCaptionGlyph.close,
+          () => unawaited(WindowsWindowControls.closeWindow()),
+        ),
       ],
     );
   }

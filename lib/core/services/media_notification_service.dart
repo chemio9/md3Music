@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../platform_capabilities.dart';
+import 'linux_media_session_service.dart';
+
 /// 为原生重试提供有界的命令去重，并且只确认实际交给回调的命令。
 class MediaCommandAckRouter {
   MediaCommandAckRouter({this.maxRememberedCommands = 64});
@@ -51,6 +54,11 @@ class MediaNotificationService {
   /// 只来自 `ISystemMediaTransportControls2::PlaybackRateChangeRequested`；
   /// 老系统拿不到该接口时永远不会触发。
   static void Function(double)? onSetPlaybackSpeed;
+
+  /// Linux MPRIS 循环/随机按钮：协议只回传「用户改了属性」，由 App 切换一档。
+  /// 循环顺序与 MPRIS None → Playlist → Track 对齐（off → all → one）。
+  static void Function()? onToggleLoopMode;
+  static void Function()? onToggleShuffle;
 
   /// 媒体键快进/快退（TV 遥控器）；由 desktop_lyric_service.registerNativeCallbacks 装配。
   static void Function()? onSeekForward;
@@ -337,6 +345,19 @@ class MediaNotificationService {
       }
       return null;
     });
+    if (isLinuxDesktop) {
+      unawaited(
+        LinuxMediaSessionService.ensureInitialized(
+          onPlay: () => onPlay?.call(),
+          onPause: () => onPause?.call(),
+          onNext: () => onNext?.call(),
+          onPrevious: () => onPrevious?.call(),
+          onSeekTo: (milliseconds) => onSeekTo?.call(milliseconds),
+          onToggleShuffle: () => onToggleShuffle?.call(),
+          onToggleRepeat: () => onToggleLoopMode?.call(),
+        ),
+      );
+    }
   }
 
   static Future<void> updateNotification({
@@ -356,6 +377,22 @@ class MediaNotificationService {
     String albumArtist = '',
     double playbackRate = 1.0,
   }) async {
+    if (isLinuxDesktop) {
+      await LinuxMediaSessionService.updateNotification(
+        title: title,
+        artist: artist,
+        artUrl: artUrl,
+        fallbackFilePath: fallbackFilePath,
+        isPlaying: isPlaying,
+        position: position,
+        duration: duration,
+        loopMode: loopMode,
+        shuffleEnabled: shuffleEnabled,
+        album: album,
+        playbackRate: playbackRate,
+      );
+      return;
+    }
     try {
       await _channel.invokeMethod('updateNotification', {
         'songId': songId,
@@ -393,6 +430,13 @@ class MediaNotificationService {
     required Duration duration,
     required bool isPlaying,
   }) async {
+    if (isLinuxDesktop) {
+      await LinuxMediaSessionService.updatePosition(
+        position: position,
+        isPlaying: isPlaying,
+      );
+      return;
+    }
     try {
       await _channel.invokeMethod('updateNotificationPosition', {
         'position': position.inMilliseconds,
@@ -403,6 +447,10 @@ class MediaNotificationService {
   }
 
   static Future<void> hideNotification() async {
+    if (isLinuxDesktop) {
+      await LinuxMediaSessionService.clear();
+      return;
+    }
     try {
       await _channel.invokeMethod('hideNotification');
     } catch (_) {}
@@ -424,6 +472,7 @@ class MediaNotificationService {
   /// 原生端 AudioPlaybackService 进程被杀后创建后台 FlutterEngine 并等待该信号
   /// 后才派发 play/next 等命令，确保 PlayerProvider 已完成状态恢复。
   static Future<void> notifyPlayerReady() async {
+    if (isLinuxDesktop) return;
     try {
       await _channel.invokeMethod('playerReady');
     } catch (_) {}

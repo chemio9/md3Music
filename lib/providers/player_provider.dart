@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/build_flags.dart';
+import '../core/platform_capabilities.dart';
 import '../core/services/artwork_quality_gate.dart';
 import '../core/services/audio_offload_service.dart';
 import '../core/services/accompany/accompany_source.dart';
@@ -2013,6 +2014,14 @@ class PlayerProvider extends ChangeNotifier with WidgetsBindingObserver {
       MediaNotificationService.onSetPlaybackSpeed = (rate) {
         if (_isDisposed) return;
         setSpeed(rate);
+      };
+      // Linux MPRIS（LoopStatus / Shuffle 属性）只回传「已变更」，由这里按
+      // App 自身的循环/随机语义切换一档；Windows 仍走上面的目标值回调。
+      MediaNotificationService.onToggleLoopMode = () {
+        if (!_isDisposed) toggleLoopMode();
+      };
+      MediaNotificationService.onToggleShuffle = () {
+        if (!_isDisposed) toggleShuffle();
       };
       // 概念版 4×1 小组件的播放模式键：与播放页底部模式按钮同一条 cyclePlayMode。
       // 装在这里而不是 DesktopLyricService——那里的 _player 是惰性绑定，未开桌面
@@ -4161,7 +4170,7 @@ class PlayerProvider extends ChangeNotifier with WidgetsBindingObserver {
   /// 设置页修改 crossfade 设置后调用，刷新字段缓存。
   /// 仅刷新 Windows 的偏好缓存，不恢复队列、不重新加载当前歌曲。
   Future<void> reloadWindowsSettings() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     await audioReady;
     _ensureNotDisposed();
     final repo = SettingsRepository();

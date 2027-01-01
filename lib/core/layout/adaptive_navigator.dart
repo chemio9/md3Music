@@ -15,6 +15,7 @@ import '../navigation/back_coordinator.dart';
 import '../remote/tv_route_focus_guard.dart';
 import '../navigation/back_target_registry.dart';
 import '../navigation/predictive_back_transition_builder.dart';
+import '../platform_capabilities.dart';
 import 'page_layout.dart';
 import 'responsive_layout.dart';
 
@@ -442,8 +443,8 @@ class DesktopTwoPane extends StatefulWidget {
 }
 
 class _DesktopTwoPaneState extends State<DesktopTwoPane> {
-  bool get _isWindows => defaultTargetPlatform == TargetPlatform.windows;
-  bool get _usesResponsiveLayout => widget.responsive || _isWindows;
+  bool get _isDesktop => isDesktopPlatform;
+  bool get _usesResponsiveLayout => widget.responsive || _isDesktop;
 
   // Windows 的分隔条仍可拖动；首次进入忽略旧版偏右的比例，左右各占可用区一半。
   //
@@ -457,7 +458,7 @@ class _DesktopTwoPaneState extends State<DesktopTwoPane> {
   }) => resolvePaneGeometry(
     width: width,
     twoPaneBreakpointWidth: twoPaneBreakpointWidth,
-    masterFraction: _isWindows && width > 16
+    masterFraction: _isDesktop && width > 16
         ? _masterFraction * (width - 16) / width
         : _masterFraction,
     // 双栏开关三端通用（历史名 kWindowsTwoPaneEnabled 保留）：Windows 默认关，
@@ -593,7 +594,7 @@ class _DesktopTwoPaneState extends State<DesktopTwoPane> {
   @override
   void initState() {
     super.initState();
-    if (_isWindows) _masterFraction = 0.5;
+    if (_isDesktop) _masterFraction = 0.5;
     if (!_usesResponsiveLayout) _loadRatio();
   }
 
@@ -617,7 +618,7 @@ class _DesktopTwoPaneState extends State<DesktopTwoPane> {
         final master = (current + dx).clamp(
           AppLayout.twoPaneMasterWidth, _lastTotalWidth - 496,
         );
-        _masterFraction = master / (_isWindows
+        _masterFraction = master / (_isDesktop
             ? _lastTotalWidth - 16 : _lastTotalWidth);
         return;
       }
@@ -696,7 +697,7 @@ class _DesktopTwoPaneState extends State<DesktopTwoPane> {
         TwoPaneBreakpointScope.maybeOf(context);
     return LayoutBuilder(
       builder: (context, c) {
-        final isWindows = defaultTargetPlatform == TargetPlatform.windows;
+        final isDesktop = isDesktopPlatform;
         // 壁纸模式下双栏的详情面板与分隔线都必须透明：否则右侧是一条纯
         // surface 白板、两栏之间还多一条竖线，壁纸被硬生生切断。
         //
@@ -707,7 +708,7 @@ class _DesktopTwoPaneState extends State<DesktopTwoPane> {
         final transparentBackground =
             Theme.of(context).scaffoldBackgroundColor == Colors.transparent;
         // 分隔线：Windows 恒透明（既有桌面观感）；其它平台仅壁纸模式下透明。
-        final transparentSplitter = isWindows || transparentBackground;
+        final transparentSplitter = isDesktop || transparentBackground;
         _lastTotalWidth = c.maxWidth;
         final masterW =
             (_masterFraction * c.maxWidth).clamp(_kMinMaster, _kMaxMaster,

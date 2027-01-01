@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/services/accompany/accompany_source.dart';
 import '../../core/navigation/predictive_back_style.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/services/app_icon_service.dart';
 import '../../core/services/artwork_quality_gate.dart';
 import '../../core/services/audio_service_io.dart';
@@ -87,17 +86,23 @@ class SettingsRepository {
       }
     }
     artwork400OnlyEnabled.value = isLowMemoryDevice;
-    if (Platform.isWindows) windowsSettingsResetRevision.value++;
+    if (isDesktopPlatform) desktopSettingsResetRevision.value++;
   }
 
-  // Windows 的播放/MV 页面可能被桌面标签页保活，设置变更后通知已挂载页面刷新。
-  static final ValueNotifier<int> windowsLiveSettingsRevision = ValueNotifier(
+  // 桌面端（Windows / Linux）的播放/MV 页面可能被桌面标签页保活，
+  // 设置变更后通知已挂载页面刷新。
+  static final ValueNotifier<int> desktopLiveSettingsRevision = ValueNotifier(
     0,
   );
-  // Windows 全部设置还原后，通知仍保活的外壳重读未由 Provider 托管的布局偏好。
-  static final ValueNotifier<int> windowsSettingsResetRevision = ValueNotifier(
-    0,
-  );
+  @Deprecated('Use desktopLiveSettingsRevision')
+  static ValueNotifier<int> get windowsLiveSettingsRevision =>
+      desktopLiveSettingsRevision;
+  // 桌面端全部设置还原后，通知仍保活的外壳重读未由 Provider 托管的布局偏好。
+  static final ValueNotifier<int> desktopSettingsResetRevision =
+      ValueNotifier(0);
+  @Deprecated('Use desktopSettingsResetRevision')
+  static ValueNotifier<int> get windowsSettingsResetRevision =>
+      desktopSettingsResetRevision;
   static const String _keyThemeMode = 'settings_theme_mode';
   static const String _keyDefaultQuality = 'settings_default_quality';
   // 按网络区分的音质（WiFi / 移动网络）；未设置时回退到 _keyDefaultQuality
@@ -812,7 +817,7 @@ class SettingsRepository {
   Future<void> setMvDanmakuEnabled(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyMvDanmakuEnabled, value);
-    if (Platform.isWindows) windowsLiveSettingsRevision.value++;
+    if (isDesktopPlatform) desktopLiveSettingsRevision.value++;
   }
 
   /// MV 弹幕总透明度（PiliPlus `danmakuOpacity` 的对应物）。
@@ -825,7 +830,7 @@ class SettingsRepository {
   Future<void> setMvDanmakuOpacity(double value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_keyMvDanmakuOpacity, value.clamp(0.1, 1.0));
-    if (Platform.isWindows) windowsLiveSettingsRevision.value++;
+    if (isDesktopPlatform) desktopLiveSettingsRevision.value++;
   }
 
   /// 歌曲弹幕开关。默认关闭 —— 与 MV 弹幕同一口径。
@@ -1198,7 +1203,7 @@ class SettingsRepository {
   Future<double> getDesktopLyricFontSize() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getDouble('settings_dl_font_size') ??
-        (Platform.isWindows ? 40.0 : 18.0);
+        (isDesktopPlatform ? 40.0 : 18.0);
   }
 
   Future<void> setDesktopLyricFontSize(double size) async {
@@ -2541,7 +2546,7 @@ class SettingsRepository {
   Future<void> setZenCoverLongPress(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyZenCoverLongPress, value);
-    if (Platform.isWindows) windowsLiveSettingsRevision.value++;
+    if (isDesktopPlatform) desktopLiveSettingsRevision.value++;
   }
 
   /// 全屏播放器横屏自动沉浸（隐藏状态栏/导航栏）开关，默认开启。
@@ -2716,7 +2721,7 @@ class SettingsRepository {
   Future<void> setDynamicAlbumCover(bool value) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyDynamicAlbumCover, value);
-    if (Platform.isWindows) windowsLiveSettingsRevision.value++;
+    if (isDesktopPlatform) desktopLiveSettingsRevision.value++;
   }
 
   /// 移动网络下是否也加载动态封面，默认关闭（单首视频约 9.5MB；

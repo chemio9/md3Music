@@ -539,7 +539,8 @@ class _FullPlayerState extends State<FullPlayer>
 
   /// Windows 桌面禁用**顶栏**下拉收起：顶栏是窗口拖动区，下拉手势会与拖动
   /// 窗口冲突，收起入口保留左上箭头 / Esc。Android / TV 行为不变。
-  bool get _pullToCollapseEnabled => !widget.dockMode && !isWindowsDesktop;
+  bool get _pullToCollapseEnabled =>
+      !widget.dockMode && !supportsDesktopWindowControls;
 
   /// 封面（含竖屏封面 tab）向下拖拽收起：保留原来「拖封面回迷你条」的全平台行为。
   ///
@@ -563,7 +564,10 @@ class _FullPlayerState extends State<FullPlayer>
   /// - 用户先手动 F11 全屏再右键进 Zen 时条件仍为 true，但原生 startDrag 在
   ///   fullscreen_ 下直接忽略（W3 守卫），拖拽带退化为无害 no-op。
   bool get _zenWindowDragStripVisible =>
-      isWindowsDesktop && !widget.dockMode && _zenMode && !_zenWindowFullscreen;
+      supportsDesktopWindowControls &&
+      !widget.dockMode &&
+      _zenMode &&
+      !_zenWindowFullscreen;
 
   /// 窗口模式 Zen 下贴窗口顶边的透明拖拽带：只补一条 startDrag 通道，
   /// 不改 ZenFade 的收起语义（W14：不要动收起语义）。
@@ -923,8 +927,8 @@ class _FullPlayerState extends State<FullPlayer>
     // 后注册实例的注销挤掉，重放"进了但停的不是歌词页"即不会在拖拽
     // 路径复活）。
     registerPlayerLyricsCommand(_goDockLyrics);
-    if (Platform.isWindows) {
-      SettingsRepository.windowsLiveSettingsRevision.addListener(
+    if (isDesktopPlatform) {
+      SettingsRepository.desktopLiveSettingsRevision.addListener(
         _reloadWindowsPlayerSettings,
       );
     }
@@ -1453,8 +1457,8 @@ class _FullPlayerState extends State<FullPlayer>
     // 与 initState 的命令口注册成对：只摘除自己的撕取（集合 remove），
     // 存活实例（路由/面板）不受影响。
     unregisterPlayerLyricsCommand(_goDockLyrics);
-    if (Platform.isWindows) {
-      SettingsRepository.windowsLiveSettingsRevision.removeListener(
+    if (isDesktopPlatform) {
+      SettingsRepository.desktopLiveSettingsRevision.removeListener(
         _reloadWindowsPlayerSettings,
       );
     }
@@ -1938,7 +1942,7 @@ class _FullPlayerState extends State<FullPlayer>
     // 收 buttons 位：它比外层封面的 GestureDetector 更**深**，指针抬起时 arena
     // sweep 取 members.first —— 正好补上「次键没有 no-op onTap 顶着，右键会掉进
     // 外层竖向拖拽的零位移分支、表现为播放页闪回收起」这个洞。
-    if (isWindowsDesktop && !widget.dockMode) {
+    if (supportsDesktopWindowControls && !widget.dockMode) {
       result = GestureDetector(
         behavior: HitTestBehavior.opaque,
         onSecondaryTap: _toggleZenBySecondaryClick,
@@ -2570,7 +2574,7 @@ class _FullPlayerState extends State<FullPlayer>
             child: PlayerTabPager(
               key: _pagerKey,
               tabController: _tabController,
-              lightweightDesktopSwitch: isWindowsDesktop,
+              lightweightDesktopSwitch: isDesktopPlatform,
               children: [
                 // 播放列表面板（index 0，最左侧，与 AM 一致）
                 // 左滑切页：列表卡片吃掉了水平拖拽，靠面板内的指针判定回调补齐
@@ -3012,7 +3016,8 @@ class _FullPlayerState extends State<FullPlayer>
                                   builder: (context, locked, _) => PlayerTabPager(
                                     key: _pagerKey,
                                     tabController: _tabController,
-                                    lightweightDesktopSwitch: isWindowsDesktop,
+                                    lightweightDesktopSwitch:
+                                        isDesktopPlatform,
                                     // 控制页内按下期间锁横滑：进度条/音量条的水平拖动
                                     // 优先于切页（R1 手势锁，见 _controlsPageGestureLock）
                                     physics: locked
@@ -3424,7 +3429,8 @@ class _FullPlayerState extends State<FullPlayer>
                                   builder: (context, locked, _) => PlayerTabPager(
                                     key: _pagerKey,
                                     tabController: _tabController,
-                                    lightweightDesktopSwitch: isWindowsDesktop,
+                                    lightweightDesktopSwitch:
+                                        isDesktopPlatform,
                                     // 控制页内按下期间锁横滑：进度条/音量条的水平拖动
                                     // 优先于切页（R1 手势锁，见 _controlsPageGestureLock）
                                     physics: locked
@@ -3958,7 +3964,8 @@ class _FullPlayerState extends State<FullPlayer>
     // **窗口拖动只挂在中段空白区**（见 playerTopBarTabMiddle 的 onWindowDrag）：
     // 整条顶栏接管拖动时，从左上收起键或右上三键上起手的按压会被原生
     // HTCAPTION 抢走 —— 最大化时尤其明显（拖动会把窗口还原，收起键像「点不到」）。
-    final bool desktopWindowDrag = isWindowsDesktop && !widget.dockMode;
+    final bool desktopWindowDrag =
+        supportsDesktopWindowControls && !widget.dockMode;
     final bar = _tvWrapChromeScope(
       GestureDetector(
         behavior: HitTestBehavior.translucent,
@@ -5299,7 +5306,7 @@ class _FullPlayerState extends State<FullPlayer>
       // 选中态只剩大小差别可读（非文本图形需 3:1）。
       inactiveColor: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
       variant: variant,
-      instantDesktopTap: isWindowsDesktop,
+      instantDesktopTap: isDesktopPlatform,
       onSegmentWidth: (w) => _tabDragBtnW = w,
       onDragStart: _onTabDragStart,
       onDragUpdate: _onTabDragUpdate,
@@ -5693,7 +5700,7 @@ class _FullPlayerState extends State<FullPlayer>
     showGlassM3EModalSheet(
       context: rootContext,
       isScrollControlled: true,
-      sheetAnimationStyle: isWindowsDesktop
+      sheetAnimationStyle: isDesktopPlatform
           ? (MediaQuery.disableAnimationsOf(rootContext)
                 ? AnimationStyle.noAnimation
                 : const AnimationStyle(
@@ -5712,7 +5719,7 @@ class _FullPlayerState extends State<FullPlayer>
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Windows 播放页没有标题栏：窗口操作收在这里，避免挤占顶栏尾部。
-                if (isWindowsDesktop) ...[
+                if (supportsDesktopWindowControls) ...[
                   ListTile(
                     leading: const Icon(Icons.minimize),
                     title: const Text('最小化窗口'),
@@ -6045,7 +6052,7 @@ class _FullPlayerState extends State<FullPlayer>
     showGlassM3EModalSheet(
       context: rootContext,
       isScrollControlled: true,
-      sheetAnimationStyle: isWindowsDesktop
+      sheetAnimationStyle: isDesktopPlatform
           ? (MediaQuery.disableAnimationsOf(rootContext)
                 ? AnimationStyle.noAnimation
                 : const AnimationStyle(

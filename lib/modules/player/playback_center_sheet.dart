@@ -69,7 +69,7 @@ class PlaybackCenterSheet extends StatefulWidget {
   final Future<bool> Function() probeSwitcherSupported;
   final Future<bool> Function() showSystemSwitcher;
 
-  /// Windows 输出设备区：null = 按运行时平台判定（[isWindowsDesktop]）；
+  /// 输出设备区（仅 Windows）：null = 按运行时能力判定（[supportsOutputDeviceSelection]）；
   /// 单测显式传 true/false 钉形态。三个设备调用与上面同口径可注入。
   final bool? showWindowsOutputDevices;
 
@@ -190,7 +190,8 @@ class _PlaybackCenterSheetState extends State<PlaybackCenterSheet> {
                       switcherSupported: _switcherSupported == true,
                       onMoreDevices: _openSystemSwitcher,
                       windowsDevices:
-                          widget.showWindowsOutputDevices ?? isWindowsDesktop,
+                          widget.showWindowsOutputDevices ??
+                              supportsOutputDeviceSelection,
                       showUsbExclusive: widget.showUsbExclusive,
                       usbExclusiveRow: widget.usbExclusiveRow,
                       listOutputDevices: widget.listOutputDevices,

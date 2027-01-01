@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../data/models/song.dart';
+import '../platform_capabilities.dart' show isLinuxDesktop;
 
 /// 外部音频打开请求（待消费）。
 ///
@@ -25,7 +26,7 @@ class ExternalMediaRequest {
 final ValueNotifier<ExternalMediaRequest?> externalMediaRequest =
     ValueNotifier<ExternalMediaRequest?>(null);
 
-/// 外部调用（ACTION_VIEW）音频接收服务。
+/// 外部调用（Android ACTION_VIEW / Linux 文件管理器打开）音频接收服务。
 ///
 /// 原生侧 ExternalMediaBridge 以「推送（onExternalMedia）+ 拉取（takePendingMedia）」
 /// 双通道交付，本服务汇聚为 [externalMediaRequest] 供主页消费。
@@ -46,7 +47,7 @@ class ExternalMediaIntentService {
 
   /// 首帧后调用：注册原生推送回调，并主动拉取一次冷启动期间积压的待处理项。
   Future<void> start() async {
-    if (_started || kIsWeb || !Platform.isAndroid) return;
+    if (_started || kIsWeb || (!Platform.isAndroid && !isLinuxDesktop)) return;
     _started = true;
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'onExternalMedia') {

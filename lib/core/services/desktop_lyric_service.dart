@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -19,6 +18,7 @@ import '../../providers/lyric_request_lifecycle.dart';
 import '../../providers/lyric_selection_controller.dart';
 import '../../providers/theme_provider.dart';
 import '../../core/layout/ui_density.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/artwork_color_extractor.dart';
 import '../../core/utils/local_lyric_loader.dart';
@@ -195,16 +195,6 @@ class LockScreenProgressPushGate {
 /// 整行一次下发（words + positionMs），原生按本地时钟自驱动逐字推进。
 /// LRC/纯文本无字时间戳时 words 为空，原生侧走整行渐变色（保持原行为）。
 ///
-/// 桌面平台（Windows / macOS / Linux）没有 Android 那套"悬浮窗授权"概念，
-/// 提示文案与失败原因都不同，故用 [defaultTargetPlatform] 判定而不引 `dart:io`，
-/// 保持本文件的 Web 可编译性。
-bool get _isDesktopPlatform {
-  if (kIsWeb) return false;
-  return defaultTargetPlatform == TargetPlatform.windows ||
-      defaultTargetPlatform == TargetPlatform.macOS ||
-      defaultTargetPlatform == TargetPlatform.linux;
-}
-
 class DesktopLyricService with WidgetsBindingObserver {
   static final DesktopLyricService instance = DesktopLyricService._();
   DesktopLyricService._() {
@@ -467,7 +457,7 @@ class DesktopLyricService with WidgetsBindingObserver {
   bool _enablingFloating = false;
 
   // 当前配置缓存
-  double _fontSize = Platform.isWindows ? 40.0 : 18.0;
+  double _fontSize = isDesktopPlatform ? 40.0 : 18.0;
   bool _doubleLine = true;
   int _opacity = 50;
   int _gradientStart = 0xFF00E5FF;
@@ -536,11 +526,11 @@ class DesktopLyricService with WidgetsBindingObserver {
   /// 字号上下限，与原生 A−/A+ 的 clamp 保持一致（12f … 32f sp）。
   static const double minFontSize = 12.0;
   static const double maxFontSize = 32.0;
-  static double get fontSizeMin => Platform.isWindows ? 10.0 : minFontSize;
-  static double get fontSizeMax => Platform.isWindows ? 100.0 : maxFontSize;
+  static double get fontSizeMin => isDesktopPlatform ? 10.0 : minFontSize;
+  static double get fontSizeMax => isDesktopPlatform ? 100.0 : maxFontSize;
 
   static double stepFontSize(double value, {required bool increase}) {
-    if (!Platform.isWindows) {
+    if (!isDesktopPlatform) {
       return (value + (increase ? 2 : -2))
           .clamp(fontSizeMin, fontSizeMax)
           .toDouble();
@@ -1038,7 +1028,7 @@ class DesktopLyricService with WidgetsBindingObserver {
       } catch (_) {}
       // 无权限时原生端会跳系统授权页；Windows 端没有"授权页"这回事，
       // 若这里不提示，用户只会看到开关"弹回去"而没有任何原因。
-      if (!_isDesktopPlatform) {
+      if (!isDesktopPlatform) {
         showToast('请先授予悬浮窗权限后再开启桌面歌词', long: true);
       }
       return;
@@ -1076,7 +1066,9 @@ class DesktopLyricService with WidgetsBindingObserver {
     }
     if (!started) {
       showToast(
-        _isDesktopPlatform ? '桌面歌词开启失败（窗口创建失败）' : '桌面歌词开启失败，请检查并开启悬浮窗权限后重试',
+        isDesktopPlatform
+            ? '桌面歌词开启失败（窗口创建失败）'
+            : '桌面歌词开启失败，请检查并开启悬浮窗权限后重试',
         long: true,
       );
       return;
@@ -1090,9 +1082,9 @@ class DesktopLyricService with WidgetsBindingObserver {
     _notify();
   }
 
-  /// Windows 还原设置时同时关闭旧歌词窗并刷新面板使用的配置缓存。
+  /// 桌面端还原设置时同时关闭旧歌词窗并刷新面板使用的配置缓存。
   Future<void> reloadWindowsSettings() async {
-    if (!Platform.isWindows) return;
+    if (!isDesktopPlatform) return;
     await disable();
     await _loadConfig();
     _notify();

@@ -109,7 +109,7 @@ class _EmptyFocusFallbackState extends State<EmptyFocusFallback>
 
   /// 当前是否属于「焦点链上没有任何 widget」。
   bool get _needsClaim {
-    if (!isWindowsDesktop) return false;
+    if (!isDesktopPlatform) return false;
     // 铁律 2：后台期间不抢（此刻 primaryFocus 已被框架临时挪到 rootScope）。
     final AppLifecycleState? state = WidgetsBinding.instance.lifecycleState;
     if (state != null && state != AppLifecycleState.resumed) return false;
@@ -135,7 +135,7 @@ class _EmptyFocusFallbackState extends State<EmptyFocusFallback>
 
   @override
   Widget build(BuildContext context) {
-    if (!isWindowsDesktop) return widget.child;
+    if (!isDesktopPlatform) return widget.child;
     return Focus(
       focusNode: _node,
       // 可聚焦但**不参与遍历**：Tab / 方向键遍历都不该停在兜底节点上，

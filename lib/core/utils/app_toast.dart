@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+
+import '../platform_capabilities.dart';
 
 /// 全局 Toast 提示工具（统一替代原 SnackBar 通知）。
 ///
@@ -46,13 +47,8 @@ final StreamController<DesktopSnackMessage> _desktopSnacks =
 Stream<DesktopSnackMessage> get desktopSnackMessages =>
     _desktopSnacks.stream;
 
-/// 是否走 Windows SnackBar（fluttertoast 无实现的平台）。
+/// 是否走桌面端 SnackBar（fluttertoast 无实现的平台）。
 ///
-/// 用 `defaultTargetPlatform` 而非 `Platform.isWindows`：后者读的是**宿主**系统，
-/// 在 Windows 上跑 `flutter test` 时同样为 true（测试目标平台其实是 android），
-/// 会让所有 toast 断言取不到消息。`defaultTargetPlatform` 在测试里默认 android、
-/// 真机 Windows 桌面才是 windows，与"按运行平台分流"的语义一致。
-bool get _useDesktopSnack {
-  if (kIsWeb) return false;
-  return defaultTargetPlatform == TargetPlatform.windows;
-}
+/// [isDesktopPlatform] 用 `defaultTargetPlatform` 口径：测试里默认 android、
+/// 真机桌面才是 windows/linux，不会把宿主系统泄漏进测试。
+bool get _useDesktopSnack => isDesktopPlatform;

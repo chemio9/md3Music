@@ -15,6 +15,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../platform_capabilities.dart' show supportsAudioFocus;
 import 'diagnostic_logger.dart';
 import '../../services/kugou_api/kugou_models.dart'
     show loudnessForUrl, warmLoudnessCache;
@@ -959,13 +960,18 @@ class AudioService {
 
   Future<void> init() async {
     await _mainPlayer.setLoopMode(LoopMode.off);
-    await _configureAudioSession();
-    // MD3Music fork: 焦点事件源改为 Media3 AudioFocusManager 转发
-    // （audio_session 的 interruptionEventStream 已停用，见 _configureAudioSession）
-    _media3FocusSub = _mainPlayer.audioFocusChangeStream.listen(
-      _handleMedia3FocusChange,
-    );
-    await _startCallModeWatch();
+    // 音频焦点 / audio_session / 通话监听只有 Android（Media3 AudioFocusManager）
+    // 实现了原生通道；Linux（media_kit）与 Windows 没有 audio_session 平台实现，
+    // 跳过可避免启动期 MissingPluginException 与无意义的 2s 模式轮询。
+    if (supportsAudioFocus) {
+      await _configureAudioSession();
+      // MD3Music fork: 焦点事件源改为 Media3 AudioFocusManager 转发
+      // （audio_session 的 interruptionEventStream 已停用，见 _configureAudioSession）
+      _media3FocusSub = _mainPlayer.audioFocusChangeStream.listen(
+        _handleMedia3FocusChange,
+      );
+      await _startCallModeWatch();
+    }
   }
 
   /// AudioManager 模式值：2=MODE_IN_CALL, 3=MODE_IN_COMMUNICATION（同等暂停）。

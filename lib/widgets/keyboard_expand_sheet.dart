@@ -7,7 +7,7 @@ import '../core/platform_capabilities.dart';
 /// Windows 桌面用鼠标时，`DraggableScrollableSheet` 的内容区无法像触摸那样
 /// 拖动扩张托盘，默认只开 0.5 会一直停在半屏。给到近全屏；顶部拖动区
 /// （[DraggableSheetHeader]）仍可继续拉到 1.0 或收回。
-double commentSheetInitialChildSize() => isWindowsDesktop ? 0.9 : 0.5;
+double commentSheetInitialChildSize() => isDesktopPlatform ? 0.9 : 0.5;
 
 /// 键盘自适应的 `DraggableScrollableSheet`。
 ///

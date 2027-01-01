@@ -99,6 +99,50 @@ void main() {
     });
   });
 
+  group('Linux 桌面能力', () {
+    test('isWaylandSession 识别会话类型与显示变量', () {
+      expect(isWaylandSession({'XDG_SESSION_TYPE': 'wayland'}), isTrue);
+      expect(isWaylandSession({'WAYLAND_DISPLAY': 'wayland-0'}), isTrue);
+      expect(isWaylandSession({'XDG_SESSION_TYPE': 'x11'}), isFalse);
+      expect(isWaylandSession(const {}), isFalse);
+    });
+
+    test('Linux 桌面复用桌面能力，Android 专属能力仍关闭', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      expect(isLinuxDesktop, isTrue);
+      expect(isWindowsDesktop, isFalse);
+      expect(isDesktopPlatform, isTrue);
+      expect(supportsDesktopWindowControls, isTrue);
+      expect(supportsDesktopTray, isTrue);
+      expect(supportsSystemMediaControls, isTrue);
+      expect(supportsDesktopLyrics, isTrue);
+      expect(supportsImageSaving, isTrue);
+      expect(supportsSongRecognition, isFalse);
+      expect(supportsMusicSpectrum, isFalse);
+      expect(supportsSystemAudioEffects, isFalse);
+      expect(supportsViperMaster, isFalse);
+      expect(supportsPictureInPicture, isFalse);
+      expect(supportsKeepScreenOn, isFalse);
+      expect(supportsOutputDeviceSelection, isFalse);
+      expect(supports32BitOutput, isFalse);
+    });
+
+    test('Windows 桌面能力口径保持不变', () {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+      expect(isWindowsDesktop, isTrue);
+      expect(isLinuxDesktop, isFalse);
+      expect(supportsDesktopWindowControls, isTrue);
+      expect(supportsOutputDeviceSelection, isTrue);
+      expect(supportsSongRecognition, isTrue);
+      expect(supportsMusicSpectrum, isTrue);
+      expect(supportsSystemAudioEffects, isTrue);
+    });
+  });
+
   group('门控点存在性（防回归）', () {
     // 这些断言针对源码文本：确保门控没被后人删掉。
     // 用源码扫描而非运行时行为，是为了让"删掉 if 但忘了跑 UI 截图"

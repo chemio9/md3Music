@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart' hide RoundedPolygon, CornerRoundin
 import 'package:provider/provider.dart';
 
 import '../core/build_flags.dart';
-import '../core/platform_capabilities.dart' show isWindowsDesktop;
+import '../core/platform_capabilities.dart' show isDesktopPlatform;
 import '../core/remote/tv_double_select.dart';
 import '../core/remote/tv_menu_key_shortcuts.dart';
 import '../core/services/lyrico_editor.dart';
@@ -898,7 +898,7 @@ class SongListItem extends StatelessWidget {
     // Windows 鼠标右键：弹出与行尾三点**同一个**菜单（[_showMoreMenu]）。
     //
     // 三重门控：TV 无鼠标右键（编译期常量，TV 包里这段进不来）；平台用
-    // isWindowsDesktop（不用 Platform.isWindows —— 后者在 Windows 宿主跑
+    // isDesktopPlatform（不用 Platform.isWindows —— 后者在 Windows 宿主跑
     // `flutter test` 时同样为 true，会把宿主平台泄漏进本该跑 Android 语义的测试）；
     // _hasMoreMenu 保证「看不见三点按钮的行」右键也不凭空给菜单（多选模式 /
     // 每日推荐 favoriteOnly 档）。
@@ -910,7 +910,7 @@ class SongListItem extends StatelessWidget {
     // 3) InkWell 的 TapGestureRecognizer 按 event.buttons 过滤（次键直接拒绝），
     //    所以右键不会误触 onTap / onLongPress，多选模式的选中切换同样免疫。
     // 显式 opaque：只读行（onTap 为 null）也要能右键，别把命中判定托付给子级。
-    if (!kTvBuild && isWindowsDesktop && _hasMoreMenu) {
+    if (!kTvBuild && isDesktopPlatform && _hasMoreMenu) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onSecondaryTap: () => _showMoreMenu(context),

@@ -4,9 +4,11 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'package:flutter/services.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:just_audio_media_kit/just_audio_media_kit.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:quick_actions/quick_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:video_player_media_kit/video_player_media_kit.dart';
 
 import 'app.dart';
 import 'core/build_flags.dart';
@@ -75,6 +77,13 @@ Future<void> main() async {
 }
 
 Future<void> _main() async {
+  // Linux 桌面音视频后端：just_audio 与 video_player 统一切到 media_kit
+  // （mpv / PipeWire 或 PulseAudio）。必须在 AudioService 与 VideoPlayerController
+  // 创建播放器之前初始化；Windows 继续走 just_audio_windows / video_player_win。
+  if (isLinuxDesktop) {
+    JustAudioMediaKit.ensureInitialized(linux: true, windows: false);
+    VideoPlayerMediaKit.ensureInitialized(linux: true);
+  }
   final (
     needsOnboarding,
     needsSecurityNotice,

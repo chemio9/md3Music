@@ -1,4 +1,3 @@
-import 'dart:io' show Platform;
 import '../../core/a11y/a11y_slider.dart';
 
 import 'package:dpad/dpad.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:m3e_core/m3e_core.dart';
 
 import '../../core/build_flags.dart';
+import '../../core/platform_capabilities.dart';
 import '../../core/remote/remote_slider.dart';
 import '../../core/services/desktop_lyric_service.dart';
 import '../../core/theme/app_dimens.dart';
@@ -257,7 +257,7 @@ class _DesktopLyricSettingsPanelState
     final child = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (Platform.isAndroid) ...[
+        if (isAndroidPlatform) ...[
           SwitchListTile.adaptive(
             title: const Text('启用悬浮歌词'),
             subtitle: const Text('与状态栏歌词共用开关'),
@@ -880,7 +880,7 @@ class _DesktopLyricSettingsPanelState
                         value: fontSize,
                         min: DesktopLyricService.fontSizeMin,
                         max: DesktopLyricService.fontSizeMax,
-                        divisions: Platform.isWindows ? 9 : 20,
+                        divisions: isDesktopPlatform ? 9 : 20,
                         label: '${fontSize.round()} sp',
                         onChanged: (v) {
                           AppHaptics.tick(HapticCategory.control);
@@ -899,7 +899,7 @@ class _DesktopLyricSettingsPanelState
                         value: fontSize,
                         min: DesktopLyricService.fontSizeMin,
                         max: DesktopLyricService.fontSizeMax,
-                        divisions: Platform.isWindows ? 9 : 20,
+                        divisions: isDesktopPlatform ? 9 : 20,
                         label: '${fontSize.round()} sp',
                         onChanged: (v) {
                           AppHaptics.tick(HapticCategory.control);
@@ -1095,13 +1095,13 @@ class _DesktopLyricSettingsPanelState
                   ),
           ),
         ),
-        if (Platform.isWindows || (Platform.isAndroid && !kTvBuild)) ...[
+        if (isDesktopPlatform || (isAndroidPlatform && !kTvBuild)) ...[
           const SizedBox(height: AppSpacing.xs),
           SwitchListTile.adaptive(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: const Text('允许左右移动'),
             subtitle: Text(
-              Platform.isWindows
+              isDesktopPlatform
                   ? '关闭后拖动桌面歌词时只上下移动'
                   : '关闭后拖动桌面歌词时只上下移动；歌词宽度随内容自适应',
             ),
