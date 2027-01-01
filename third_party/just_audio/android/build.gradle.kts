@@ -1,6 +1,6 @@
 group = "com.ryanheise.just_audio"
 version = "1.0"
-val args = listOf("-Xlint:deprecation", "-Xlint:unchecked")
+val args = listOf("-Xlint:-deprecation", "-Xlint:-unchecked", "-Xlint:-classfile")
 
 buildscript {
     // Uncomment when moving to Kotlin
@@ -93,7 +93,10 @@ dependencies {
     // 1.4.x 用 64bit 累加器支持 32bit 流（证据链见 docs/…-32bit-float-24bit-dac-analysis.md §17）。
     // 注意：media3 官方不在 maven 发布 decoder 扩展（含 native 代码），故必须本地源码+自编 so。
     // 本地 exoplayer 源码所需的注解依赖（原 maven media3-exoplayer 自带传递依赖）
+    compileOnly("com.google.code.findbugs:jsr305:3.0.2")
+    compileOnly("com.google.j2objc:j2objc-annotations:3.0.0")
     compileOnly("com.google.errorprone:error_prone_annotations:2.28.0")
+    compileOnly("org.jetbrains.kotlin:kotlin-annotations-jvm:2.4.20")
     compileOnly("org.checkerframework:checker-qual:3.43.0")
     // MD3Music fork: AudioFocusRequestCompat（自动携带 ACCEPTS_DUCKING，焦点事件可达）
     implementation("androidx.media:media:1.7.0")

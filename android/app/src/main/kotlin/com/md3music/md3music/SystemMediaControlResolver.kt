@@ -140,7 +140,11 @@ internal object SystemMediaControlResolver {
     private fun launch(context: Context, target: LaunchTarget): Boolean = when (target) {
         LaunchTarget.MI_PLAY -> startExplicit(context, miPlayIntent())
         LaunchTarget.SAMSUNG_MEDIA -> startExplicit(context, samsungMediaIntent())
-        LaunchTarget.OUTPUT_SWITCHER_API_34 -> showOutputSwitcherApi34(context)
+        LaunchTarget.OUTPUT_SWITCHER_API_34 -> if (Build.VERSION.SDK_INT >= 34) {
+            showOutputSwitcherApi34(context)
+        } else {
+            false
+        }
         LaunchTarget.SYSTEM_UI_DIALOG ->
             startSystemDialog(context, systemUiDialogIntent(context))
         LaunchTarget.SETTINGS_MEDIA_OUTPUT ->

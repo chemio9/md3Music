@@ -70,58 +70,58 @@ void main() {
 
   // 波前前方（旧页）完全盖住新页的那段，新页没有东西可画；还没发射时新页整面都不画。
   float cover = 1.0;
+  bool hidden = false;
   if (side > 0.0) {
     if (uBlur.w > 0.5) cover = smoothstep(-coverZone, coverZone, d);
-    if (cover <= 0.0) {
-      fragColor = vec4(0.0);
-      return;
-    }
+    hidden = cover <= 0.0;
   } else if (d > coverZone + 6.0) {
+    hidden = true;
+  }
+
+  if (hidden) {
     fragColor = vec4(0.0);
-    return;
+  } else {
+    // 前方更陡：它在压缩将要抵达的内容；后方拖得长。
+    float u = d / (uLens.y * (d > 0.0 ? 0.85 : 1.5));
+    float lift = exp(-u * u);
+    float r = max(length(raw), 1.0);
+
+    // 重力挪整屏，但离源头远处只是整体平移：只有在源头附近才把它算成形变。
+    float held = heldAt(p);
+    vec2 swollen = n * energy * uLens.x * lift * held;
+    vec2 inward = raw / r;
+    vec2 s = p - swollen + inward * gravity * exp(-r / 900.0) * held;
+    vec2 split = (swollen - inward * gravity * exp(-r / 240.0) * held) * uLens.z;
+
+    // 中间采样点落到的位置该有多糊：前方聚起、波前上最强、后方慢慢散开。
+    float near = 0.0;
+    float far = 0.0;
+    if (energy > 0.0 && uBlur.x > 0.0) {
+      vec2 sn;
+      vec2 sq;
+      vec2 sraw;
+      float sg;
+      float ds = fieldAt(s, sn, sq, sraw, sg);
+      float su = ds / (ds > 0.0 ? uBlur.y : uBlur.z);
+      float radius = energy * uBlur.x * exp(-su * su) * heldAt(s);
+      near = ease(0.0, nearBlur, radius);
+      far = ease(nearBlur, uBlur.x, radius);
+    }
+
+    // 不到四分之一点，色散看不出来。
+    if (dot(split, split) < 0.0625) {
+      fragColor = layerAt(s, near, far) * cover;
+    } else {
+      vec4 c0 = layerAt(s - split, near, far);
+      vec4 c1 = layerAt(s - split * 0.5, near, far);
+      vec4 c2 = layerAt(s, near, far);
+      vec4 c3 = layerAt(s + split * 0.5, near, far);
+      vec4 c4 = layerAt(s + split, near, far);
+      vec3 rgb = c0.rgb * vec3(0.571, 0.0, 0.0) + c1.rgb * vec3(0.343, 0.206, 0.0)
+        + c2.rgb * vec3(0.086, 0.588, 0.086) + c3.rgb * vec3(0.0, 0.206, 0.343)
+        + c4.rgb * vec3(0.0, 0.0, 0.571);
+      float a = (c0.a + c1.a + c2.a + c3.a + c4.a) / 5.0;
+      fragColor = vec4(rgb, a) * cover;
+    }
   }
-
-  // 前方更陡：它在压缩将要抵达的内容；后方拖得长。
-  float u = d / (uLens.y * (d > 0.0 ? 0.85 : 1.5));
-  float lift = exp(-u * u);
-  float r = max(length(raw), 1.0);
-
-  // 重力挪整屏，但离源头远处只是整体平移：只有在源头附近才把它算成形变。
-  float held = heldAt(p);
-  vec2 swollen = n * energy * uLens.x * lift * held;
-  vec2 inward = raw / r;
-  vec2 s = p - swollen + inward * gravity * exp(-r / 900.0) * held;
-  vec2 split = (swollen - inward * gravity * exp(-r / 240.0) * held) * uLens.z;
-
-  // 中间采样点落到的位置该有多糊：前方聚起、波前上最强、后方慢慢散开。
-  float near = 0.0;
-  float far = 0.0;
-  if (energy > 0.0 && uBlur.x > 0.0) {
-    vec2 sn;
-    vec2 sq;
-    vec2 sraw;
-    float sg;
-    float ds = fieldAt(s, sn, sq, sraw, sg);
-    float su = ds / (ds > 0.0 ? uBlur.y : uBlur.z);
-    float radius = energy * uBlur.x * exp(-su * su) * heldAt(s);
-    near = ease(0.0, nearBlur, radius);
-    far = ease(nearBlur, uBlur.x, radius);
-  }
-
-  // 不到四分之一点，色散看不出来。
-  if (dot(split, split) < 0.0625) {
-    fragColor = layerAt(s, near, far) * cover;
-    return;
-  }
-
-  vec4 c0 = layerAt(s - split, near, far);
-  vec4 c1 = layerAt(s - split * 0.5, near, far);
-  vec4 c2 = layerAt(s, near, far);
-  vec4 c3 = layerAt(s + split * 0.5, near, far);
-  vec4 c4 = layerAt(s + split, near, far);
-  vec3 rgb = c0.rgb * vec3(0.571, 0.0, 0.0) + c1.rgb * vec3(0.343, 0.206, 0.0)
-    + c2.rgb * vec3(0.086, 0.588, 0.086) + c3.rgb * vec3(0.0, 0.206, 0.343)
-    + c4.rgb * vec3(0.0, 0.0, 0.571);
-  float a = (c0.a + c1.a + c2.a + c3.a + c4.a) / 5.0;
-  fragColor = vec4(rgb, a) * cover;
 }

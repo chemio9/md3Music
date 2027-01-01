@@ -250,6 +250,7 @@ dependencies {
 // media3-exoplayer 的 maven 版本全局排除——由 just_audio fork 内的本地源码提供。
 configurations.all {
     exclude(group = "androidx.media3", module = "media3-exoplayer")
+    exclude(group = "androidx.media3", module = "media3-session")
     resolutionStrategy {
         force(
             "androidx.media3:media3-common:1.4.1",
